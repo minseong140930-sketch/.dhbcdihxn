@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>3D Skill Chess — Royal FPS Arena</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -18,13 +18,16 @@
       background: #060913;
       color: #f8fafc;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
     #canvas-wrap {
       position: fixed;
       inset: 0;
       z-index: 1;
     }
-    canvas { display: block; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
     .glass {
       background: rgba(9, 12, 20, 0.78);
       backdrop-filter: blur(16px);
@@ -166,16 +169,47 @@
       border-color: rgba(253, 224, 71, 0.7);
       transform: translateY(-1px);
     }
+    /* Mobile touch HUD (visible only during arena duels when mobile mode is ON) */
+    #mobile-touch-hud { position: fixed; inset: 0; z-index: 34; pointer-events: none; }
+    #mobile-joystick {
+      position: fixed; left: 22px; bottom: 26px; width: 120px; height: 120px;
+      border-radius: 999px; background: rgba(15, 23, 42, 0.55);
+      border: 1.5px solid rgba(125, 211, 252, 0.55); pointer-events: auto; touch-action: none;
+    }
+    #mobile-joystick-knob {
+      position: absolute; left: 50%; top: 50%; width: 48px; height: 48px;
+      margin-left: -24px; margin-top: -24px; border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #eab308); pointer-events: none;
+    }
+    #mobile-look-zone {
+      position: fixed; right: 16px; top: 112px; width: 156px; height: 156px;
+      border-radius: 22px; background: rgba(15, 23, 42, 0.34);
+      border: 1px dashed rgba(250, 204, 21, 0.42); pointer-events: auto; touch-action: none;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; color: rgba(254, 240, 138, 0.8);
+    }
+    .m-btn {
+      pointer-events: auto; touch-action: none; border-radius: 999px;
+      font-weight: 900; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.08s ease, filter 0.12s ease, opacity 0.15s ease;
+    }
+    .m-btn.is-pressed {
+      transform: scale(0.9);
+      filter: brightness(1.22);
+    }
+    .m-btn.is-cooldown {
+      opacity: 0.55;
+    }
   </style>
 </head>
 <body>
   <div id="canvas-wrap"></div>
   <div id="floating-hp-layer"></div>
 
-  <!-- 토스트 알림 -->
+  <!-- Toast notification -->
   <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 glass px-5 py-2.5 rounded-full text-sm font-bold text-amber-200 opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
-  <!-- 어드민 모드 패널 (Alt + A) -->
+  <!-- Admin panel (Alt + A) -->
   <div id="admin-panel" class="hidden fixed top-20 right-4 z-50 glass w-64 rounded-2xl p-4 space-y-2.5 border border-rose-400/50">
     <div class="flex items-center justify-between">
       <div class="text-xs font-black tracking-widest text-rose-300">ADMIN MODE</div>
@@ -188,7 +222,7 @@
     <button id="btn-admin-god" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-bold text-slate-200">무적 모드: OFF</button>
   </div>
 
-  <!-- 메인 로비 -->
+  <!-- Main lobby -->
   <div id="lobby-overlay" class="fixed inset-0 z-30 flex items-center justify-center p-4 bg-gradient-to-b from-black/55 via-black/30 to-black/80">
     <div class="glass w-full max-w-xl rounded-3xl p-7 sm:p-9 text-center space-y-6">
       <div class="space-y-2">
@@ -207,27 +241,24 @@
         <div class="px-4 py-2 rounded-xl bg-black/65 border border-amber-400/40 text-amber-300">
           골드: <span id="lobby-gold">500</span>G
         </div>
-        <button id="btn-open-shop" type="button" class="btn-obsidian px-4 py-2 rounded-xl">
-          상점 열기
-        </button>
-        <button id="btn-open-bag" type="button" class="btn-obsidian px-4 py-2 rounded-xl">
-          가방
-        </button>
+        <button id="btn-open-shop" type="button" class="btn-obsidian px-4 py-2 rounded-xl">상점 열기</button>
+        <button id="btn-open-bag" type="button" class="btn-obsidian px-4 py-2 rounded-xl">가방</button>
+        <button id="btn-open-mobile-cfg" type="button" class="btn-obsidian px-4 py-2 rounded-xl">모바일 설정</button>
       </div>
 
-      <!-- 로비 1단계 -->
+      <!-- Lobby step 1 -->
       <div id="lobby-step-main" class="space-y-3">
         <button id="btn-play" class="btn-gold w-full py-4 rounded-2xl text-lg tracking-wide">플레이</button>
       </div>
 
-      <!-- 로비 2단계: 방 만들기 / 방 참여하기 -->
+      <!-- Lobby step 2 -->
       <div id="lobby-step-mode" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
         <button id="btn-create-room" class="btn-gold py-4 rounded-2xl text-base">방 만들기</button>
         <button id="btn-join-room-open" class="btn-obsidian py-4 rounded-2xl text-base font-bold">방 참여하기</button>
         <button data-back="main" class="sm:col-span-2 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-sm font-semibold">뒤로가기</button>
       </div>
 
-      <!-- 로비 3단계: 친구와 하기 / AI와 하기 -->
+      <!-- Lobby step 3 -->
       <div id="lobby-step-host" class="hidden space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <button id="btn-friend-room" class="btn-gold py-4 rounded-2xl text-base">친구와 하기</button>
@@ -236,7 +267,7 @@
         <button data-back="mode" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 text-sm font-semibold">뒤로가기</button>
       </div>
 
-      <!-- AI 난이도 선택 -->
+      <!-- AI difficulty -->
       <div id="lobby-step-ai" class="hidden space-y-3">
         <div class="text-sm font-bold text-amber-200">AI 난이도 선택</div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -248,7 +279,7 @@
         <button data-back="host" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-sm font-semibold">뒤로가기</button>
       </div>
 
-      <!-- 친구 대기 방 -->
+      <!-- Friend waiting room -->
       <div id="lobby-step-waiting" class="hidden space-y-4">
         <div class="text-xs uppercase tracking-widest text-slate-400">방 코드 (4자리 영숫자)</div>
         <div id="room-code-display" class="text-4xl font-black tracking-[0.35em] text-amber-300 bg-slate-950/70 py-3 rounded-2xl border border-amber-400/35">----</div>
@@ -260,7 +291,7 @@
         <button data-back="host" class="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold">방 닫기</button>
       </div>
 
-      <!-- 방 참여하기 -->
+      <!-- Join room -->
       <div id="lobby-step-join" class="hidden space-y-4">
         <div class="text-sm font-bold text-sky-200">4자리 방 코드 입력 (대문자 자동 고정)</div>
         <input id="join-code-input" type="text" maxlength="4" placeholder="A1B2"
@@ -273,7 +304,39 @@
     </div>
   </div>
 
-  <!-- 가방 모달 -->
+  <!-- Mobile settings modal -->
+  <div id="mobile-cfg-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-black text-amber-300">모바일 설정</h2>
+        <button id="btn-close-mobile-cfg-x" type="button" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/75 border border-white/10 text-sm">
+        <div>
+          <div class="font-bold">터치 조이스틱 HUD</div>
+          <div class="text-[11px] text-slate-400">결투 중 가상 조이스틱·공격 버튼 표시</div>
+        </div>
+        <button id="toggle-touch-hud" type="button" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 text-slate-950">ON</button>
+      </div>
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-900/75 border border-white/10 text-sm">
+        <div>
+          <div class="font-bold">안정성 모드 (그림자 OFF)</div>
+          <div class="text-[11px] text-slate-400">픽셀비 1.25x 제한·그림자 비활성화</div>
+        </div>
+        <button id="toggle-safe-gpu" type="button" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 text-slate-950">ON</button>
+      </div>
+      <div class="p-3 rounded-2xl bg-slate-900/75 border border-white/10 text-sm space-y-1.5">
+        <div class="flex justify-between text-xs font-bold text-amber-200">
+          <span>모바일 시점 감도</span>
+          <span id="mobile-sens-label">1.0x</span>
+        </div>
+        <input id="mobile-sens-range" type="range" min="0.5" max="2.2" step="0.1" value="1.0" class="w-full accent-amber-400" />
+      </div>
+      <button id="btn-close-mobile-cfg" type="button" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
+  <!-- Bag modal -->
   <div id="bag-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="glass w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-3xl p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -289,7 +352,6 @@
 
       <div id="bag-item-list" class="space-y-2.5 text-sm"></div>
 
-      <!-- 진영 선택 장착 UI -->
       <div id="bag-equip-panel" class="hidden p-4 rounded-2xl bg-slate-900/85 border border-amber-400/35 space-y-3">
         <div class="text-xs font-bold text-amber-200">
           <span id="equip-target-name">기물</span> → 아래 체스 진영에서 대체할 기물 하나를 클릭하면 그 종류 전체가 바뀝니다. (킹 제외)
@@ -302,7 +364,7 @@
     </div>
   </div>
 
-  <!-- 상점 모달 -->
+  <!-- Shop modal -->
   <div id="shop-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="glass w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl p-6 space-y-5">
       <div class="flex items-center justify-between">
@@ -315,7 +377,6 @@
         </div>
       </div>
 
-      <!-- 특수 기물 뽑기 -->
       <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/80 to-sky-500/15 border border-amber-400/40 space-y-2.5">
         <div class="flex items-center justify-between gap-3">
           <div>
@@ -327,7 +388,6 @@
         <div id="gacha-result" class="hidden text-xs font-bold text-center py-2 px-3 rounded-xl bg-black/50 border border-white/10"></div>
       </div>
 
-      <!-- 기본 각인 -->
       <div class="space-y-2.5 text-sm">
         <div class="text-xs font-extrabold tracking-widest text-amber-200/80 uppercase">로얄 각인</div>
         <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/65 border border-white/10">
@@ -353,7 +413,6 @@
         </div>
       </div>
 
-      <!-- 레벨별 스탯 강화 -->
       <div class="space-y-2.5 text-sm">
         <div class="text-xs font-extrabold tracking-widest text-sky-200/80 uppercase">스탯 강화 (레벨↑ 비용 급증)</div>
         <div id="stat-upgrade-list" class="space-y-2.5"></div>
@@ -363,7 +422,7 @@
     </div>
   </div>
 
-  <!-- 체스판 HUD -->
+  <!-- Board HUD -->
   <div id="board-hud" class="hidden fixed top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
     <div class="glass px-4 py-2.5 rounded-2xl flex items-center gap-3 pointer-events-auto">
       <span id="turn-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950">백 턴</span>
@@ -376,7 +435,7 @@
     </div>
   </div>
 
-  <!-- 1인칭 결투 HUD -->
+  <!-- Arena HUD -->
   <div id="arena-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
     <div id="danger-vignette"></div>
     <div id="crack-overlay">
@@ -421,7 +480,7 @@
       </div>
     </div>
 
-    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 glass px-5 py-3 rounded-2xl flex items-center gap-4 text-xs font-bold">
+    <div class="hidden sm:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-30 glass px-5 py-3 rounded-2xl items-center gap-4 text-xs font-bold">
       <div class="w-24">
         <div class="flex justify-between text-[11px] text-amber-200 mb-1"><span>LMB 평타</span><span id="atk-cd-txt">OK</span></div>
         <div class="hp-bar-track"><div id="atk-cd-bar" class="hp-bar-fill" style="width:100%;background:linear-gradient(90deg,#fbbf24,#f97316)"></div></div>
@@ -437,7 +496,18 @@
     </div>
   </div>
 
-  <!-- 승리/패배 모달 -->
+  <!-- Mobile touch HUD (only shown during arena duels when mobile mode is ON) -->
+  <div id="mobile-touch-hud" class="hidden">
+    <div id="mobile-joystick"><div id="mobile-joystick-knob"></div></div>
+    <div id="mobile-look-zone">시점 드래그</div>
+    <div class="fixed right-5 bottom-6 flex items-end gap-3">
+      <button id="m-btn-dash" type="button" class="m-btn w-14 h-14 bg-emerald-500/90 text-slate-950 text-xs">회피</button>
+      <button id="m-btn-skill" type="button" class="m-btn w-16 h-16 bg-sky-400/95 text-slate-950 text-xs">스킬</button>
+      <button id="m-btn-atk" type="button" class="m-btn w-20 h-20 btn-gold text-sm">평타</button>
+    </div>
+  </div>
+
+  <!-- Gameover modal -->
   <div id="gameover-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
     <div class="glass w-full max-w-md rounded-3xl p-7 text-center space-y-5">
       <h2 id="gameover-title" class="text-4xl font-black text-amber-300">VICTORY</h2>
@@ -498,6 +568,8 @@
         { key: 'critDmg', name: '치명타 데미지 강화', desc: '치명타 배율 +22% / Lv', baseCost: 480, stepCost: 320, maxLv: 7 }
       ];
 
+      const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
       const state = {
         phase: 'lobby',
         mode: 'ai',
@@ -523,7 +595,10 @@
         combo: 0,
         comboTimer: null,
         adminMode: false,
-        godMode: false
+        godMode: false,
+        touchHud: isMobileUA,
+        safeGpu: true,
+        mobileSens: 1.0
       };
 
       const wrap = document.getElementById('canvas-wrap');
@@ -534,17 +609,21 @@
       const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
       scene.add(camera);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.shadowMap.enabled = false;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.domElement.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        showToast('WebGL 컨텍스트가 손실되었습니다. 새로고침해 주세요.');
+      });
       wrap.appendChild(renderer.domElement);
 
-      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.05));
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.15));
       const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
       dirLight.position.set(16, 26, 14);
-      dirLight.castShadow = true;
+      dirLight.castShadow = false;
       dirLight.shadow.mapSize.set(2048, 2048);
       scene.add(dirLight);
       const rimLight = new THREE.DirectionalLight(0xfacc15, 0.85);
@@ -566,6 +645,7 @@
       const shockRings = [];
       const projectiles = [];
       const flyingPieces = [];
+      let activeMeleeSlash = null;
 
       function showToast(msg) {
         const el = document.getElementById('toast');
@@ -573,6 +653,19 @@
         el.style.opacity = '1';
         clearTimeout(showToast._t);
         showToast._t = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+      }
+
+      function updateTouchHud() {
+        const hud = document.getElementById('mobile-touch-hud');
+        if (hud) hud.classList.toggle('hidden', !(state.phase === 'arena' && state.touchHud));
+      }
+
+      function applyGpuSettings() {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.safeGpu ? 1.25 : 2));
+        renderer.shadowMap.enabled = !state.safeGpu;
+        dirLight.castShadow = !state.safeGpu;
+        renderer.shadowMap.needsUpdate = true;
+        updateTouchHud();
       }
 
       function getStatUpgradeCost(def, lv) {
@@ -673,6 +766,23 @@
           if (el) el.textContent = state.gold;
         });
         renderStatUpgrades();
+      }
+
+      function syncMobileCfgUI() {
+        const tBtn = document.getElementById('toggle-touch-hud');
+        const gBtn = document.getElementById('toggle-safe-gpu');
+        if (tBtn) {
+          tBtn.textContent = state.touchHud ? 'ON' : 'OFF';
+          tBtn.className = `px-3 py-1.5 rounded-xl text-xs font-black ${state.touchHud ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}`;
+        }
+        if (gBtn) {
+          gBtn.textContent = state.safeGpu ? 'ON' : 'OFF';
+          gBtn.className = `px-3 py-1.5 rounded-xl text-xs font-black ${state.safeGpu ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}`;
+        }
+        const sensRange = document.getElementById('mobile-sens-range');
+        const sensLabel = document.getElementById('mobile-sens-label');
+        if (sensRange) sensRange.value = String(state.mobileSens);
+        if (sensLabel) sensLabel.textContent = `${state.mobileSens.toFixed(1)}x`;
       }
 
       function getBagKey(id, star = 0) { return `${id}:${star}`; }
@@ -870,8 +980,8 @@
         );
         const pos = getGridWorldPos(r, c);
         mesh.position.set(pos.x, 0.9, pos.z);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
+        mesh.castShadow = !state.safeGpu;
+        mesh.receiveShadow = !state.safeGpu;
         piecesGroup.add(mesh);
         state.walls.set(key, { mesh });
       }
@@ -958,7 +1068,6 @@
         triggerHitmarker._t = setTimeout(() => el.classList.remove('active'), 110);
       }
 
-      let activeMeleeSlash = null;
       function spawnMeleeArc(origin, forward, color, scale = 1.0, heavy = false) {
         if (activeMeleeSlash) vfxGroup.remove(activeMeleeSlash.mesh);
         const arc = new THREE.Mesh(
@@ -999,7 +1108,7 @@
           new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.26 })
         );
         frame.position.y = -0.6;
-        frame.receiveShadow = true;
+        frame.receiveShadow = !state.safeGpu;
         boardGroup.add(frame);
 
         const goldTrim = new THREE.Mesh(
@@ -1014,15 +1123,52 @@
 
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
-            const tile = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE - 0.06, 0.32, TILE_SIZE - 0.06), (r + c) % 2 === 0 ? lightMat : darkMat);
+            const tile = new THREE.Mesh(
+              new THREE.BoxGeometry(TILE_SIZE - 0.06, 0.32, TILE_SIZE - 0.06),
+              (r + c) % 2 === 0 ? lightMat : darkMat
+            );
             const pos = getGridWorldPos(r, c);
             tile.position.set(pos.x, -0.15, pos.z);
-            tile.receiveShadow = true;
+            tile.receiveShadow = !state.safeGpu;
             tile.userData = { r, c };
             boardGroup.add(tile);
             tileMeshes.push(tile);
           }
         }
+      }
+
+      function spawnPieceLaunchOffBoard(sourceMesh, worldPos, impactDir = null, accentHex = 0xfacc15) {
+        if (!sourceMesh) return;
+        const clone = sourceMesh.clone(true);
+        clone.visible = true;
+        clone.position.copy(worldPos);
+        clone.rotation.copy(sourceMesh.rotation);
+        clone.scale.copy(sourceMesh.scale);
+        vfxGroup.add(clone);
+
+        const outward = impactDir && impactDir.lengthSq() > 0.001
+          ? impactDir.clone().setY(0).normalize()
+          : worldPos.clone().setY(0);
+        if (outward.lengthSq() < 0.001) {
+          const ang = Math.random() * Math.PI * 2;
+          outward.set(Math.cos(ang), 0, Math.sin(ang));
+        } else {
+          outward.normalize();
+        }
+        outward.x += (Math.random() - 0.5) * 0.45;
+        outward.z += (Math.random() - 0.5) * 0.45;
+        outward.normalize();
+
+        const vel = outward.multiplyScalar(19 + Math.random() * 7);
+        vel.y = 10.5 + Math.random() * 4.5;
+        const spin = new THREE.Vector3(
+          (Math.random() - 0.5) * 16,
+          (Math.random() - 0.5) * 12,
+          (Math.random() - 0.5) * 16
+        );
+
+        flyingPieces.push({ mesh: clone, vel, spin, life: 1.65, trailTimer: 0 });
+        spawnShockRing(worldPos.clone().setY(0.14), accentHex, 2.8);
       }
 
       function buildArena() {
@@ -1034,7 +1180,7 @@
           new THREE.MeshStandardMaterial({ map: marbleDarkTex, metalness: 0.45, roughness: 0.36 })
         );
         floor.position.y = -0.45;
-        floor.receiveShadow = true;
+        floor.receiveShadow = !state.safeGpu;
         arenaGroup.add(floor);
 
         const outerRing = new THREE.Mesh(
@@ -1061,7 +1207,7 @@
             new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.65 })
           );
           pillar.position.y = 4.1;
-          pillar.castShadow = true;
+          pillar.castShadow = !state.safeGpu;
           pillarGroup.add(pillar);
 
           const crystal = new THREE.Mesh(
@@ -1117,13 +1263,13 @@
 
         const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.88, 0.22, 36), mat);
         plinth.position.y = 0.11;
-        plinth.castShadow = true;
-        plinth.receiveShadow = true;
+        plinth.castShadow = !state.safeGpu;
+        plinth.receiveShadow = !state.safeGpu;
         g.add(plinth);
 
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.78, 0.18, 36), trimMat);
         base.position.y = 0.26;
-        base.castShadow = true;
+        base.castShadow = !state.safeGpu;
         g.add(base);
 
         const aura = new THREE.Mesh(new THREE.RingGeometry(0.86, 1.03, 40), auraMat);
@@ -1136,8 +1282,8 @@
           const geo = new THREE.LatheGeometry(pts, 32);
           const mesh = new THREE.Mesh(geo, useTrim ? trimMat : mat);
           mesh.position.y = yOffset;
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
+          mesh.castShadow = !state.safeGpu;
+          mesh.receiveShadow = !state.safeGpu;
           g.add(mesh);
           return mesh;
         };
@@ -1149,7 +1295,7 @@
           collar.position.y = 1.33;
           const head = new THREE.Mesh(new THREE.SphereGeometry(0.39, 28, 28), mat);
           head.position.y = 1.66;
-          head.castShadow = true;
+          head.castShadow = !state.safeGpu;
           g.add(collar, head);
         } else if (type === 'r') {
           addLathe([[0.68, 0.0], [0.6, 0.22], [0.54, 1.38], [0.65, 1.62], [0.65, 1.85]]);
@@ -1161,7 +1307,7 @@
             const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.34, 0.22), mat);
             merlon.position.set(Math.cos(ang) * 0.52, 2.32, Math.sin(ang) * 0.52);
             merlon.rotation.y = -ang;
-            merlon.castShadow = true;
+            merlon.castShadow = !state.safeGpu;
             g.add(merlon);
           }
           const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 1.7, 12), trimMat);
@@ -1169,18 +1315,18 @@
           shaft.rotation.z = 0.22;
           const hammerHead = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.44, 0.44), trimMat);
           hammerHead.position.set(1.0, 2.04, 0);
-          hammerHead.castShadow = true;
+          hammerHead.castShadow = !state.safeGpu;
           g.add(shaft, hammerHead);
         } else if (type === 'n') {
           addLathe([[0.66, 0.0], [0.58, 0.2], [0.52, 0.56], [0.02, 0.62]]);
           const neck = new THREE.Mesh(new THREE.BoxGeometry(0.58, 1.18, 0.88), mat);
           neck.position.set(0, 1.36, -0.04);
           neck.rotation.x = 0.24;
-          neck.castShadow = true;
+          neck.castShadow = !state.safeGpu;
           const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.56, 1.24), mat);
           head.position.set(0, 1.96, -0.44);
           head.rotation.x = -0.42;
-          head.castShadow = true;
+          head.castShadow = !state.safeGpu;
           const earL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.32, 6), mat);
           earL.position.set(-0.16, 2.36, -0.08);
           const earR = earL.clone();
@@ -1502,6 +1648,9 @@
             const blastRadius = (mine.kind === 'mine' && mine.star >= 4) ? 1 : 0;
             spawnBurst(getGridWorldPos(toR, toC).add(new THREE.Vector3(0, 0.5, 0)), mine.kind === 'frost' ? 0x06b6d4 : 0xf97316, 20, 8.0);
             if (blastRadius === 0) {
+              const victimPos = getGridWorldPos(toR, toC);
+              const blastDir = victimPos.clone().sub(getGridWorldPos(fromR, fromC)).setY(0);
+              spawnPieceLaunchOffBoard(attacker.mesh, victimPos, blastDir, PIECE_STATS[attacker.type]?.color || 0xf59e0b);
               piecesGroup.remove(attacker.mesh);
               attacker.hpEl?.remove();
               state.board[fromR][fromC] = null;
@@ -1509,18 +1658,18 @@
               for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
                 const nr = toR + dr, nc = toC + dc;
                 if (isInside(nr, nc) && state.board[nr][nc] && state.board[nr][nc].color !== mine.color) {
-                  piecesGroup.remove(state.board[nr][nc].mesh);
-                  state.board[nr][nc].hpEl?.remove();
+                  const victim = state.board[nr][nc];
+                  const victimPos = getGridWorldPos(nr, nc);
+                  const blastDir = victimPos.clone().sub(getGridWorldPos(toR, toC)).setY(0);
+                  spawnPieceLaunchOffBoard(victim.mesh, victimPos, blastDir, PIECE_STATS[victim.type]?.color || 0xf97316);
+                  piecesGroup.remove(victim.mesh);
+                  victim.hpEl?.remove();
                   state.board[nr][nc] = null;
                 }
               }
               state.board[fromR][fromC] = null;
             }
-            showToast(mine.kind === 'frost' ? '빙결 함정 발동!' : (blastRadius ? '강화 지뢰 3×3 대폭발!' : '지뢰 폭발! 기물이 제거되었습니다.'));
-            tickBoardCooldowns(state.turn);
-            state.turn = state.turn === 'w' ? 'b' : 'w';
-            updateTurnBadge();
-            scheduleAiTurn();
+            showToast(mine.kind === 'frost' ? '빙결 함정 발동!' : (blastRadius ? '강화 지뢰 3×3 대폭발!' : '지뢰 폭발! 기물이 맵 밖으로 튕겨 나갔습니다.'));
             return;
           }
         }
@@ -1825,6 +1974,7 @@
         document.getElementById('board-hud').classList.add('hidden');
         document.getElementById('arena-hud').classList.remove('hidden');
         document.getElementById('floating-hp-layer').innerHTML = '';
+        updateTouchHud();
 
         const playerPiece = attacker.color === 'w' ? attacker : defender;
         const enemyPiece = attacker.color === 'w' ? defender : attacker;
@@ -1877,14 +2027,17 @@
           vanguard: '화염 맹돌진', healer: '성광 치유', frostmage: '프로스트 노바'
         };
         const skillLabel = (playerPiece.specialId && spSkillNames[playerPiece.specialId]) ? spSkillNames[playerPiece.specialId] : p1Stats.skill;
-        document.getElementById('skill-pill').textContent = `RMB ${skillLabel}`;
+        const skillPill = document.getElementById('skill-pill');
+        if (skillPill) skillPill.textContent = `RMB ${skillLabel}`;
         buildViewModel(playerPiece.type, p1Stats.color);
         updateArenaHpBars();
 
-        const lockPromise = renderer.domElement.requestPointerLock?.();
-        if (lockPromise && typeof lockPromise.catch === 'function') lockPromise.catch(() => {});
+        if (!state.touchHud) {
+          const lockPromise = renderer.domElement.requestPointerLock?.();
+          if (lockPromise && typeof lockPromise.catch === 'function') lockPromise.catch(() => {});
+        }
         syncCrosshairLockState();
-        showToast('체스판 결투 시작! 화면 클릭 시 십자선에 마우스 고정');
+        showToast('체스판 결투 시작!');
       }
 
       function knockBystandersInRadius(center, radius, force = 15, color = 0xfacc15) {
@@ -1948,6 +2101,15 @@
         winner.hp = Math.max(25, Math.round(playerWon ? d.p1Hp : d.p2Hp));
         winner.mesh.visible = true;
 
+        const loserWorldPos = loser === d.attacker
+          ? getGridWorldPos(d.fromR, d.fromC)
+          : getGridWorldPos(d.toR, d.toC);
+        const winnerWorldPos = winner === d.attacker
+          ? getGridWorldPos(d.fromR, d.fromC)
+          : getGridWorldPos(d.toR, d.toC);
+        const launchDir = loserWorldPos.clone().sub(winnerWorldPos).setY(0);
+        spawnPieceLaunchOffBoard(loser.mesh, loserWorldPos, launchDir, PIECE_STATS[loser.type]?.color || 0xfacc15);
+
         piecesGroup.remove(loser.mesh);
         scene.remove(loser.mesh);
         loser.hpEl?.remove();
@@ -1978,6 +2140,7 @@
         document.getElementById('arena-hud').classList.add('hidden');
         document.getElementById('crack-overlay').style.opacity = '0';
         document.getElementById('danger-vignette').style.opacity = '0';
+        updateTouchHud();
 
         if (loser.type === 'k') { triggerVictory(winner.color === 'w'); return; }
 
@@ -1996,6 +2159,7 @@
 
       function triggerVictory(whiteWon) {
         state.phase = 'gameover';
+        updateTouchHud();
         if (whiteWon) state.gold += 300;
         syncGoldUI();
         document.getElementById('gameover-title').textContent = whiteWon ? 'VICTORY' : 'DEFEAT';
@@ -2014,6 +2178,7 @@
         boardGroup.visible = true;
         piecesGroup.visible = true;
         state.phase = 'board';
+        updateTouchHud();
 
         const diffLabels = { easy: '쉬움', normal: '보통', hard: '어려움', impossible: '불가능' };
         document.getElementById('mode-badge').textContent = state.mode === 'ai'
@@ -2072,21 +2237,11 @@
       const raycaster = new THREE.Raycaster();
       const pointer = new THREE.Vector2();
 
-      renderer.domElement.addEventListener('mousedown', e => {
-        if (state.phase === 'arena') {
-          if (document.pointerLockElement !== renderer.domElement) {
-            const p = renderer.domElement.requestPointerLock?.();
-            if (p && typeof p.catch === 'function') p.catch(() => {});
-          }
-          if (e.button === 0) firePlayerAttack(false);
-          if (e.button === 2) firePlayerAttack(true);
-          return;
-        }
-
+      function handleBoardPickAt(clientX, clientY) {
         if (state.phase !== 'board' || state.moveAnim || state.turn !== 'w') return;
         const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
 
         let r = -1, c = -1;
@@ -2206,8 +2361,234 @@
           clearHighlights();
           updateTurnBadge();
         }
+      }
+
+      renderer.domElement.addEventListener('mousedown', e => {
+        if (state.phase === 'arena') {
+          if (document.pointerLockElement !== renderer.domElement) {
+            const p = renderer.domElement.requestPointerLock?.();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+          if (e.button === 0) firePlayerAttack(false);
+          if (e.button === 2) firePlayerAttack(true);
+          return;
+        }
+        handleBoardPickAt(e.clientX, e.clientY);
       });
 
+      // Mobile touch HUD controls (Pointer Events with touch fallback + multi-finger independence)
+      const joyEl = document.getElementById('mobile-joystick');
+      const knobEl = document.getElementById('mobile-joystick-knob');
+      const lookEl = document.getElementById('mobile-look-zone');
+      const mBtnAtk = document.getElementById('m-btn-atk');
+      const mBtnSkill = document.getElementById('m-btn-skill');
+      const mBtnDash = document.getElementById('m-btn-dash');
+      const mobileMoveVec = { x: 0, y: 0 };
+      let joyPointerId = null;
+      let lookPointerId = null;
+      let lookLastX = 0;
+      let lookLastY = 0;
+      let joyTouchId = null;
+      let lookTouchId = null;
+
+      function updateJoystickFromPoint(clientX, clientY) {
+        if (!joyEl || !knobEl) return;
+        const rect = joyEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = Math.max(24, rect.width * 0.38);
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const len = Math.hypot(dx, dy);
+        if (len > maxR) {
+          dx = (dx / len) * maxR;
+          dy = (dy / len) * maxR;
+        }
+        const nx = dx / maxR;
+        const ny = dy / maxR;
+        const mag = Math.hypot(nx, ny);
+        if (mag < 0.12) {
+          mobileMoveVec.x = 0;
+          mobileMoveVec.y = 0;
+        } else {
+          const scaled = (mag - 0.12) / 0.88;
+          mobileMoveVec.x = (nx / mag) * scaled;
+          mobileMoveVec.y = (ny / mag) * scaled;
+        }
+        knobEl.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+      }
+
+      function resetJoystick() {
+        joyPointerId = null;
+        joyTouchId = null;
+        mobileMoveVec.x = 0;
+        mobileMoveVec.y = 0;
+        if (knobEl) knobEl.style.transform = 'translate(0px,0px)';
+      }
+
+      function triggerArenaDash() {
+        if (state.phase !== 'arena' || !state.duel || state.duel.dashCd > 0) return;
+        state.duel.dashCd = 1.6;
+        const forward = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
+        state.duel.p1Pos.addScaledVector(forward, 3.2);
+        const radius = state.duel.p1Pos.clone().setY(0).length();
+        if (radius > 14.2) {
+          state.duel.p1Pos.x *= 14.2 / radius;
+          state.duel.p1Pos.z *= 14.2 / radius;
+        }
+        spawnShockRing(state.duel.p1Pos.clone().setY(0.1), 0x34d399, 2.5);
+      }
+
+      function bindActionButton(btn, onTrigger) {
+        if (!btn) return;
+        let firedThisPress = false;
+        const pressStart = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (firedThisPress) return;
+          firedThisPress = true;
+          btn.classList.add('is-pressed');
+          try { if (e.pointerId !== undefined) btn.setPointerCapture?.(e.pointerId); } catch (_) {}
+          onTrigger();
+        };
+        const pressEnd = (e) => {
+          if (e) e.stopPropagation();
+          firedThisPress = false;
+          btn.classList.remove('is-pressed');
+        };
+        if (window.PointerEvent) {
+          btn.addEventListener('pointerdown', pressStart, { passive: false });
+          btn.addEventListener('pointerup', pressEnd);
+          btn.addEventListener('pointercancel', pressEnd);
+        } else {
+          btn.addEventListener('touchstart', pressStart, { passive: false });
+          btn.addEventListener('touchend', pressEnd);
+          btn.addEventListener('touchcancel', pressEnd);
+        }
+      }
+
+      if (joyEl) {
+        if (window.PointerEvent) {
+          joyEl.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (joyPointerId !== null) return;
+            joyPointerId = e.pointerId;
+            try { joyEl.setPointerCapture?.(e.pointerId); } catch (_) {}
+            updateJoystickFromPoint(e.clientX, e.clientY);
+          }, { passive: false });
+          joyEl.addEventListener('pointermove', e => {
+            if (e.pointerId !== joyPointerId) return;
+            e.preventDefault();
+            e.stopPropagation();
+            updateJoystickFromPoint(e.clientX, e.clientY);
+          }, { passive: false });
+          const endJoyPointer = e => {
+            if (e.pointerId === joyPointerId) resetJoystick();
+          };
+          joyEl.addEventListener('pointerup', endJoyPointer);
+          joyEl.addEventListener('pointercancel', endJoyPointer);
+        } else {
+          joyEl.addEventListener('touchstart', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (joyTouchId !== null) return;
+            const t = e.changedTouches[0];
+            joyTouchId = t.identifier;
+            updateJoystickFromPoint(t.clientX, t.clientY);
+          }, { passive: false });
+          joyEl.addEventListener('touchmove', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            for (const t of e.changedTouches) {
+              if (t.identifier === joyTouchId) updateJoystickFromPoint(t.clientX, t.clientY);
+            }
+          }, { passive: false });
+          const endJoyTouch = e => {
+            for (const t of e.changedTouches) {
+              if (t.identifier === joyTouchId) resetJoystick();
+            }
+          };
+          joyEl.addEventListener('touchend', endJoyTouch);
+          joyEl.addEventListener('touchcancel', endJoyTouch);
+        }
+      }
+
+      if (lookEl) {
+        const applyLookDelta = (clientX, clientY) => {
+          const sens = 0.0048 * (state.mobileSens || 1.0);
+          fpsYaw -= (clientX - lookLastX) * sens;
+          fpsPitch = Math.max(-1.1, Math.min(1.1, fpsPitch - (clientY - lookLastY) * sens));
+          lookLastX = clientX;
+          lookLastY = clientY;
+        };
+        if (window.PointerEvent) {
+          lookEl.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (lookPointerId !== null) return;
+            lookPointerId = e.pointerId;
+            lookLastX = e.clientX;
+            lookLastY = e.clientY;
+            try { lookEl.setPointerCapture?.(e.pointerId); } catch (_) {}
+          }, { passive: false });
+          lookEl.addEventListener('pointermove', e => {
+            if (e.pointerId !== lookPointerId) return;
+            e.preventDefault();
+            e.stopPropagation();
+            applyLookDelta(e.clientX, e.clientY);
+          }, { passive: false });
+          const endLookPointer = e => {
+            if (e.pointerId === lookPointerId) lookPointerId = null;
+          };
+          lookEl.addEventListener('pointerup', endLookPointer);
+          lookEl.addEventListener('pointercancel', endLookPointer);
+        } else {
+          lookEl.addEventListener('touchstart', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (lookTouchId !== null) return;
+            const t = e.changedTouches[0];
+            lookTouchId = t.identifier;
+            lookLastX = t.clientX;
+            lookLastY = t.clientY;
+          }, { passive: false });
+          lookEl.addEventListener('touchmove', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            for (const t of e.changedTouches) {
+              if (t.identifier === lookTouchId) applyLookDelta(t.clientX, t.clientY);
+            }
+          }, { passive: false });
+          const endLookTouch = e => {
+            for (const t of e.changedTouches) {
+              if (t.identifier === lookTouchId) lookTouchId = null;
+            }
+          };
+          lookEl.addEventListener('touchend', endLookTouch);
+          lookEl.addEventListener('touchcancel', endLookTouch);
+        }
+      }
+
+      bindActionButton(mBtnAtk, () => firePlayerAttack(false));
+      bindActionButton(mBtnSkill, () => firePlayerAttack(true));
+      bindActionButton(mBtnDash, triggerArenaDash);
+
+      // Keep board tap selection clean without conflicting with HUD buttons
+      let boardTouchStart = null;
+      renderer.domElement.addEventListener('touchstart', e => {
+        if (state.phase !== 'board' || !e.touches[0]) return;
+        boardTouchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }, { passive: true });
+      renderer.domElement.addEventListener('touchend', e => {
+        if (state.phase !== 'board' || !boardTouchStart || !e.changedTouches[0]) return;
+        const t = e.changedTouches[0];
+        const moved = Math.hypot(t.clientX - boardTouchStart.x, t.clientY - boardTouchStart.y);
+        boardTouchStart = null;
+        if (moved < 14) handleBoardPickAt(t.clientX, t.clientY);
+      }, { passive: true });
+
+      // Lobby & modal wiring
       document.getElementById('btn-play').onclick = () => setLobbyStep('mode');
       document.getElementById('btn-create-room').onclick = () => setLobbyStep('host');
       document.getElementById('btn-join-room-open').onclick = () => {
@@ -2243,6 +2624,14 @@
         state.roomCode = code;
         startGameSession();
       };
+
+      document.getElementById('btn-open-mobile-cfg').onclick = () => { syncMobileCfgUI(); document.getElementById('mobile-cfg-modal').classList.remove('hidden'); };
+      const closeMobileCfg = () => document.getElementById('mobile-cfg-modal').classList.add('hidden');
+      document.getElementById('btn-close-mobile-cfg').onclick = closeMobileCfg;
+      document.getElementById('btn-close-mobile-cfg-x').onclick = closeMobileCfg;
+      document.getElementById('toggle-touch-hud').onclick = () => { state.touchHud = !state.touchHud; syncMobileCfgUI(); updateTouchHud(); };
+      document.getElementById('toggle-safe-gpu').onclick = () => { state.safeGpu = !state.safeGpu; syncMobileCfgUI(); applyGpuSettings(); };
+      document.getElementById('mobile-sens-range').oninput = e => { state.mobileSens = Number(e.target.value) || 1.0; syncMobileCfgUI(); };
 
       document.getElementById('btn-open-shop').onclick = () => { syncGoldUI(); document.getElementById('shop-modal').classList.remove('hidden'); };
       document.getElementById('btn-close-shop').onclick = () => document.getElementById('shop-modal').classList.add('hidden');
@@ -2304,6 +2693,7 @@
       document.getElementById('btn-board-lobby').onclick = () => {
         clearTimeout(state.aiTimer);
         state.phase = 'lobby';
+        updateTouchHud();
         document.getElementById('board-hud').classList.add('hidden');
         document.getElementById('floating-hp-layer').innerHTML = '';
         document.getElementById('lobby-overlay').classList.remove('hidden');
@@ -2314,6 +2704,7 @@
       document.getElementById('btn-gameover-lobby').onclick = () => {
         clearTimeout(state.aiTimer);
         state.phase = 'lobby';
+        updateTouchHud();
         boardGroup.visible = true;
         piecesGroup.visible = true;
         arenaGroup.visible = false;
@@ -2329,11 +2720,14 @@
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
+        applyGpuSettings();
       });
 
       buildBoard();
       buildArena();
       syncGoldUI();
+      syncMobileCfgUI();
+      applyGpuSettings();
 
       let lastTime = performance.now();
       let lobbyAngle = 0;
@@ -2346,9 +2740,12 @@
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
 
+        const aspect = window.innerWidth / window.innerHeight;
+        const portraitBoost = aspect < 0.8 ? 1.42 : 1.0;
+
         if (state.phase === 'lobby') {
           lobbyAngle += dt * 0.28;
-          camera.position.set(Math.sin(lobbyAngle) * 18.5, 11.5, Math.cos(lobbyAngle) * 18.5);
+          camera.position.set(Math.sin(lobbyAngle) * 18.5 * portraitBoost, 11.5 * portraitBoost, Math.cos(lobbyAngle) * 18.5 * portraitBoost);
           camera.lookAt(0, 0.8, 0);
         } else if (state.phase === 'board') {
           if (keys['ArrowLeft']) boardCamYaw += dt * 1.85;
@@ -2356,8 +2753,9 @@
           if (keys['ArrowUp']) boardCamPitch = Math.min(1.32, boardCamPitch + dt * 1.2);
           if (keys['ArrowDown']) boardCamPitch = Math.max(0.36, boardCamPitch - dt * 1.2);
 
-          const horizDist = Math.cos(boardCamPitch) * boardCamDist;
-          const targetPos = new THREE.Vector3(Math.sin(boardCamYaw) * horizDist, Math.sin(boardCamPitch) * boardCamDist, Math.cos(boardCamYaw) * horizDist);
+          const dist = boardCamDist * portraitBoost;
+          const horizDist = Math.cos(boardCamPitch) * dist;
+          const targetPos = new THREE.Vector3(Math.sin(boardCamYaw) * horizDist, Math.sin(boardCamPitch) * dist, Math.cos(boardCamYaw) * horizDist);
           camera.position.lerp(targetPos, Math.min(1, dt * 8));
           camera.lookAt(0, 0, 0);
 
@@ -2409,12 +2807,21 @@
           d.skillCd = Math.max(0, d.skillCd - dt);
           d.dashCd = Math.max(0, d.dashCd - dt);
 
-          document.getElementById('atk-cd-bar').style.width = `${Math.max(0, (1 - d.atkCd / (0.45 * b.atkCdMult)) * 100)}%`;
-          document.getElementById('skill-cd-bar').style.width = `${Math.max(0, (1 - d.skillCd / (stats.cd * b.skillCdMult)) * 100)}%`;
-          document.getElementById('dash-cd-bar').style.width = `${Math.max(0, (1 - d.dashCd / 1.6) * 100)}%`;
-          document.getElementById('atk-cd-txt').textContent = d.atkCd <= 0 ? 'OK' : d.atkCd.toFixed(1);
-          document.getElementById('skill-cd-txt').textContent = d.skillCd <= 0 ? 'OK' : d.skillCd.toFixed(1);
-          document.getElementById('dash-cd-txt').textContent = d.dashCd <= 0 ? 'OK' : d.dashCd.toFixed(1);
+          const atkBar = document.getElementById('atk-cd-bar');
+          const skillBar = document.getElementById('skill-cd-bar');
+          const dashBar = document.getElementById('dash-cd-bar');
+          if (atkBar) atkBar.style.width = `${Math.max(0, (1 - d.atkCd / (0.45 * b.atkCdMult)) * 100)}%`;
+          if (skillBar) skillBar.style.width = `${Math.max(0, (1 - d.skillCd / (stats.cd * b.skillCdMult)) * 100)}%`;
+          if (dashBar) dashBar.style.width = `${Math.max(0, (1 - d.dashCd / 1.6) * 100)}%`;
+          const atkTxt = document.getElementById('atk-cd-txt');
+          const skillTxt = document.getElementById('skill-cd-txt');
+          const dashTxt = document.getElementById('dash-cd-txt');
+          if (atkTxt) atkTxt.textContent = d.atkCd <= 0 ? 'OK' : d.atkCd.toFixed(1);
+          if (skillTxt) skillTxt.textContent = d.skillCd <= 0 ? 'OK' : d.skillCd.toFixed(1);
+          if (dashTxt) dashTxt.textContent = d.dashCd <= 0 ? 'OK' : d.dashCd.toFixed(1);
+          if (mBtnAtk) mBtnAtk.classList.toggle('is-cooldown', d.atkCd > 0);
+          if (mBtnSkill) mBtnSkill.classList.toggle('is-cooldown', d.skillCd > 0);
+          if (mBtnDash) mBtnDash.classList.toggle('is-cooldown', d.dashCd > 0);
 
           const speed = 9.2 * b.moveSpdMult;
           const forward = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
@@ -2424,7 +2831,11 @@
           if (keys['KeyS']) move.sub(forward);
           if (keys['KeyD']) move.add(right);
           if (keys['KeyA']) move.sub(right);
-          if (move.lengthSq() > 0) {
+          if (state.touchHud) {
+            move.addScaledVector(forward, -mobileMoveVec.y);
+            move.addScaledVector(right, mobileMoveVec.x);
+          }
+          if (move.lengthSq() > 0.001) {
             move.normalize();
             d.p1Pos.x += move.x * speed * dt;
             d.p1Pos.z += move.z * speed * dt;
@@ -2581,10 +2992,22 @@
 
         for (let i = flyingPieces.length - 1; i >= 0; i--) {
           const fp = flyingPieces[i];
-          fp.life -= dt; fp.vel.y -= 24 * dt;
+          fp.life -= dt;
+          fp.vel.y -= 22 * dt;
           fp.mesh.position.addScaledVector(fp.vel, dt);
-          fp.mesh.rotation.x += fp.spin.x * dt; fp.mesh.rotation.y += fp.spin.y * dt; fp.mesh.rotation.z += fp.spin.z * dt;
-          if (fp.life <= 0) { fp.mesh.visible = false; flyingPieces.splice(i, 1); }
+          fp.mesh.rotation.x += fp.spin.x * dt;
+          fp.mesh.rotation.y += fp.spin.y * dt;
+          fp.mesh.rotation.z += fp.spin.z * dt;
+          fp.trailTimer = (fp.trailTimer || 0) - dt;
+          if (fp.trailTimer <= 0) {
+            fp.trailTimer = 0.09;
+            spawnBurst(fp.mesh.position, 0xfacc15, 2, 2.2);
+          }
+          if (fp.life <= 0) {
+            fp.mesh.visible = false;
+            vfxGroup.remove(fp.mesh);
+            flyingPieces.splice(i, 1);
+          }
         }
         if (activeMeleeSlash) {
           activeMeleeSlash.life -= dt;
