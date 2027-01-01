@@ -265,4 +265,1092 @@
           저장 데이터 초기화
         </button>
       </div>
-      <button
+      <button id="btn-close-settings" type="button" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
+  <div id="shop-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl p-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-black text-amber-300">ROYAL ARMORY SHOP</h2>
+          <p class="text-xs text-slate-300">특수 기물 뽑기 및 스탯 강화로 전투력을 극대화하세요.</p>
+        </div>
+        <div class="text-sm font-extrabold text-amber-300 bg-slate-900/80 px-3.5 py-1.5 rounded-xl border border-amber-400/30">
+          <span id="shop-gold">500</span>G
+        </div>
+      </div>
+      <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900/80 to-sky-500/15 border border-amber-400/40 space-y-2.5">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="font-black text-amber-200 text-sm">특수 기물 뽑기</div>
+            <div class="text-xs text-slate-300">지뢰병 · 건축가 · 저격병 · 돌격병 · 치유사 · 빙결사</div>
+          </div>
+          <button id="btn-gacha-draw" type="button" class="btn-gold px-4 py-2 rounded-xl text-xs whitespace-nowrap">300G 뽑기</button>
+        </div>
+        <div id="gacha-result" class="hidden text-xs font-bold text-center py-2 px-3 rounded-xl bg-black/50 border border-white/10"></div>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="text-xs font-extrabold tracking-widest text-amber-200/80 uppercase">로얄 각인</div>
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/65 border border-white/10">
+          <div><div class="font-bold text-white">검술 각인 (공격력 +25%)</div><div class="text-xs text-slate-400">1인칭 평타 및 스킬 피해량 증가</div></div>
+          <button data-upgrade="blade" data-cost="200" class="shop-buy px-4 py-2 rounded-xl btn-gold text-xs">200G</button>
+        </div>
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/65 border border-white/10">
+          <div><div class="font-bold text-white">시간 집중 (스킬 쿨타임 -25%)</div><div class="text-xs text-slate-400">우클릭 고유 스킬 회전율 향상</div></div>
+          <button data-upgrade="focus" data-cost="250" class="shop-buy px-4 py-2 rounded-xl btn-gold text-xs">250G</button>
+        </div>
+        <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/65 border border-white/10">
+          <div><div class="font-bold text-white">왕실 갑옷 (최대 체력 +35%)</div><div class="text-xs text-slate-400">체스판 기물 및 결투 체력 강화</div></div>
+          <button data-upgrade="armor" data-cost="300" class="shop-buy px-4 py-2 rounded-xl btn-gold text-xs">300G</button>
+        </div>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="text-xs font-extrabold tracking-widest text-sky-200/80 uppercase">스탯 강화 (레벨↑ 비용 급증)</div>
+        <div id="stat-upgrade-list" class="space-y-2.5"></div>
+      </div>
+      <button id="btn-close-shop" type="button" class="w-full py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold text-sm">닫기</button>
+    </div>
+  </div>
+
+  <div id="board-hud" class="hidden fixed top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+    <div class="glass px-4 py-2.5 rounded-2xl flex items-center gap-3 pointer-events-auto">
+      <span id="turn-badge" class="px-3 py-1 rounded-full text-xs font-black bg-amber-400 text-slate-950">백 턴</span>
+      <span id="mode-badge" class="text-xs font-bold text-slate-200">AI: 보통</span>
+      <button id="btn-board-skill" type="button" class="hidden px-3 py-1 rounded-full text-xs font-black bg-sky-500 hover:bg-sky-400 text-slate-950 transition">스킬 사용</button>
+    </div>
+    <div class="glass px-4 py-2.5 rounded-2xl flex items-center gap-3 pointer-events-auto">
+      <span class="text-xs font-bold text-amber-300">골드 <span id="hud-gold">500</span>G</span>
+      <button id="btn-board-lobby" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">로비로</button>
+    </div>
+  </div>
+
+  <div id="arena-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
+    <div id="danger-vignette"></div>
+    <div id="crack-overlay">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" class="w-full h-full">
+        <g id="crack-lvl-1" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" fill="none" stroke-linecap="round" style="display:none">
+          <path d="M 80 0 L 140 120 L 210 180 L 175 260" /><path d="M 140 120 L 65 190" /><path d="M 920 1000 L 850 860 L 780 810 L 810 720" />
+        </g>
+        <g id="crack-lvl-2" stroke="rgba(254,202,202,0.8)" stroke-width="3" fill="none" stroke-linecap="round" style="display:none">
+          <path d="M 0 380 L 130 430 L 230 390 L 310 470 L 270 550" /><path d="M 130 430 L 110 540" /><path d="M 1000 260 L 860 320 L 790 280 L 710 350" /><path d="M 860 320 L 880 420" />
+        </g>
+        <g id="crack-lvl-3" stroke="rgba(248,113,113,0.92)" stroke-width="3.6" fill="none" stroke-linecap="round" style="display:none">
+          <path d="M 480 0 L 500 150 L 420 260 L 470 360 L 390 460" /><path d="M 520 1000 L 490 830 L 580 730 L 530 610 L 610 520" />
+          <path d="M 210 180 L 340 240 L 420 260" /><path d="M 780 810 L 650 750 L 580 730" />
+          <rect x="0" y="0" width="1000" height="1000" stroke="rgba(220,38,38,0.45)" stroke-width="36" fill="none" />
+        </g>
+      </svg>
+    </div>
+    <div id="crosshair"></div>
+    <div id="hitmarker"></div>
+
+    <div id="combo-badge" class="glass px-4 py-2 rounded-2xl border border-amber-400/50 text-right">
+      <div class="text-[10px] font-extrabold tracking-widest text-amber-300 uppercase">Adrenaline</div>
+      <div id="combo-text" class="text-lg font-black text-white">0 HIT</div>
+    </div>
+
+    <div class="fixed top-5 left-1/2 -translate-x-1/2 w-[min(92vw,680px)] glass px-5 py-3.5 rounded-2xl space-y-2.5">
+      <div class="flex items-center justify-between text-xs font-extrabold">
+        <span id="p1-label" class="text-sky-300">아군 기물</span>
+        <span class="text-amber-300 tracking-widest">VS</span>
+        <span id="p2-label" class="text-rose-300">적군 기물</span>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="hp-bar-track"><div id="p1-hp-bar" class="hp-bar-fill bg-gradient-to-r from-sky-400 to-cyan-300" style="width:100%"></div></div>
+        <div class="hp-bar-track"><div id="p2-hp-bar" class="hp-bar-fill bg-gradient-to-r from-rose-500 to-amber-400" style="width:100%"></div></div>
+      </div>
+    </div>
+
+    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 glass px-5 py-3 rounded-2xl flex items-center gap-4 text-xs font-bold">
+      <div class="w-24">
+        <div class="flex justify-between text-[11px] text-amber-200 mb-1"><span>LMB 평타</span><span id="atk-cd-txt">OK</span></div>
+        <div class="hp-bar-track"><div id="atk-cd-bar" class="hp-bar-fill" style="width:100%;background:linear-gradient(90deg,#fbbf24,#f97316)"></div></div>
+      </div>
+      <div class="w-28">
+        <div class="flex justify-between text-[11px] text-sky-200 mb-1"><span id="skill-pill">RMB 스킬</span><span id="skill-cd-txt">OK</span></div>
+        <div class="hp-bar-track"><div id="skill-cd-bar" class="hp-bar-fill" style="width:100%;background:linear-gradient(90deg,#38bdf8,#818cf8)"></div></div>
+      </div>
+      <div class="w-24">
+        <div class="flex justify-between text-[11px] text-emerald-200 mb-1"><span>SPACE 회피</span><span id="dash-cd-txt">OK</span></div>
+        <div class="hp-bar-track"><div id="dash-cd-bar" class="hp-bar-fill" style="width:100%;background:linear-gradient(90deg,#34d399,#2dd4bf)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobile-touch-hud" class="hidden">
+    <div id="mobile-joystick"><div id="mobile-joystick-knob"></div></div>
+    <div id="mobile-look-zone">시점 드래그</div>
+    <div class="fixed right-5 bottom-6 flex items-end gap-3">
+      <button id="m-btn-dash" type="button" class="m-btn w-14 h-14 bg-emerald-500/90 text-slate-950 text-xs">회피</button>
+      <button id="m-btn-skill" type="button" class="m-btn w-16 h-16 bg-sky-400/95 text-slate-950 text-xs">스킬</button>
+      <button id="m-btn-atk" type="button" class="m-btn w-20 h-20 btn-gold text-sm">평타</button>
+    </div>
+  </div>
+
+  <div id="gameover-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass w-full max-w-md rounded-3xl p-7 text-center space-y-5">
+      <h2 id="gameover-title" class="text-4xl font-black text-amber-300">VICTORY</h2>
+      <p id="gameover-desc" class="text-sm text-slate-300">상대 킹을 쓰러뜨렸습니다! +300G 보상을 획득했습니다.</p>
+      <div class="flex gap-3">
+        <button id="btn-rematch" class="btn-gold flex-1 py-3 rounded-xl font-bold">다시 하기</button>
+        <button id="btn-gameover-lobby" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 font-bold">로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const TILE_SIZE = 2.2;
+      const SAVE_KEY = 'royal_fps_chess_save_v1';
+      const isMobileUA = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+      const PIECE_STATS = {
+        p: { name: '폰', hp: 115, atk: 19, skill: '돌진창', cd: 3.2, color: 0x38bdf8, ranged: false },
+        r: { name: '룩', hp: 205, atk: 32, skill: '대지해머', cd: 4.4, color: 0xf97316, ranged: false },
+        n: { name: '나이트', hp: 165, atk: 27, skill: '기마돌파', cd: 3.6, color: 0xa855f7, ranged: false },
+        b: { name: '비숍', hp: 145, atk: 26, skill: '성광창', cd: 3.8, color: 0x34d399, ranged: true },
+        q: { name: '퀸', hp: 220, atk: 20, skill: '난사폭풍', cd: 4.2, color: 0xf43f5e, ranged: true },
+        k: { name: '킹', hp: 275, atk: 34, skill: '왕의강타', cd: 4.5, color: 0xfacc15, ranged: false }
+      };
+
+      const SPECIAL_PIECES = {
+        sapper: { id: 'sapper', name: '지뢰병', rarity: 'RARE', color: '#f59e0b', hex: 0xf59e0b, weight: 22, desc: '사방 1칸/대각선 이동. 4턴마다 빈 칸에 지뢰 설치 (성급↑ 쿨감 최소 1턴, 4성+ 3×3 폭발).' },
+        architect: { id: 'architect', name: '건축가', rarity: 'EPIC', color: '#38bdf8', hex: 0x38bdf8, weight: 18, desc: '상하좌우 최대 2칸 이동. 4턴마다 빈 칸에 벽 설치 (성급↑ 쿨감 최소 1턴).' },
+        sniper: { id: 'sniper', name: '저격병', rarity: 'EPIC', color: '#a855f7', hex: 0xa855f7, weight: 16, desc: '직선 최대 4칸 이동. 4턴마다 원거리 적 1명에게 저격 피해 (성급↑ 피해/쿨감).' },
+        vanguard: { id: 'vanguard', name: '돌격병', rarity: 'RARE', color: '#ef4444', hex: 0xef4444, weight: 20, desc: '전방/대각선 전진 최대 2칸. 4턴마다 아군 체력 회복 (성급↑ 회복/쿨감).' },
+        healer: { id: 'healer', name: '치유사', rarity: 'RARE', color: '#22c55e', hex: 0x22c55e, weight: 14, desc: '사방 1칸 이동. 4턴마다 아군 기물 체력 회복 (성급↑ 회복량/쿨감).' },
+        frostmage: { id: 'frostmage', name: '빙결사', rarity: 'LEGEND', color: '#06b6d4', hex: 0x06b6d4, weight: 10, desc: '대각선 최대 3칸 이동. 4턴마다 빈 칸에 얼음 함정 설치 (밟으면 피해/제거).' }
+      };
+
+      const STAT_UPGRADE_DEFS = [
+        { key: 'dmg', name: '데미지 강화', desc: '평타 피해량 +15% / Lv', baseCost: 350, stepCost: 240, maxLv: 8 },
+        { key: 'atkSpd', name: '공격 속도 강화', desc: '평타 쿨타임 -8% / Lv', baseCost: 320, stepCost: 220, maxLv: 6 },
+        { key: 'moveSpd', name: '이동 속도 강화', desc: '결투 이동속도 +10% / Lv', baseCost: 300, stepCost: 200, maxLv: 6 },
+        { key: 'skillCd', name: '스킬 쿨타임 강화', desc: '스킬 쿨타임 -9% / Lv', baseCost: 420, stepCost: 280, maxLv: 6 },
+        { key: 'skillDmg', name: '스킬 데미지 강화', desc: '스킬 피해량 +20% / Lv', baseCost: 450, stepCost: 300, maxLv: 8 },
+        { key: 'critChance', name: '치명타 확률 강화', desc: '치명타 확률 +8% / Lv', baseCost: 400, stepCost: 270, maxLv: 7 },
+        { key: 'critDmg', name: '치명타 데미지 강화', desc: '치명타 배율 +22% / Lv', baseCost: 480, stepCost: 320, maxLv: 7 }
+      ];
+
+      const state = {
+        phase: 'lobby', mode: 'ai', aiDiff: 'normal', roomCode: '', turn: 'w', gold: 500,
+        upgrades: { blade: false, focus: false, armor: false },
+        statLevels: { dmg: 0, atkSpd: 0, moveSpd: 0, skillCd: 0, skillDmg: 0, critChance: 0, critDmg: 0 },
+        bag: {}, equippedOverrides: {}, pendingEquipKey: null, boardSkillMode: null,
+        mines: new Map(), walls: new Map(), selected: null,
+        board: Array.from({ length: 8 }, () => Array(8).fill(null)),
+        moveAnim: null, duel: null, aiTimer: null, combo: 0, comboTimer: null,
+        adminMode: false, godMode: false,
+        mobileMode: isMobileUA, stabilityMode: isMobileUA, mobileSens: 1.0
+      };
+
+      const wrap = document.getElementById('canvas-wrap');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x07090f);
+      scene.fog = new THREE.FogExp2(0x07090f, 0.013);
+
+      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 220);
+      scene.add(camera);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      wrap.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 1.05));
+      const dirLight = new THREE.DirectionalLight(0xfff7ed, 1.85);
+      dirLight.position.set(16, 26, 14);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.set(2048, 2048);
+      scene.add(dirLight);
+      scene.add(new THREE.DirectionalLight(0xfacc15, 0.85)).position.set(-18, 12, -16);
+
+      const boardGroup = new THREE.Group();
+      const piecesGroup = new THREE.Group();
+      const arenaGroup = new THREE.Group();
+      const vfxGroup = new THREE.Group();
+      arenaGroup.visible = false;
+      scene.add(boardGroup, piecesGroup, arenaGroup, vfxGroup);
+
+      const tileMeshes = [], highlightMeshes = [], ambientParticles = [], burstParticles = [], shockRings = [], projectiles = [], flyingPieces = [];
+      let selectedRingMesh = null, activeMeleeSlash = null;
+
+      function updateMobileHudVisibility() {
+        const hud = document.getElementById('mobile-touch-hud');
+        if (hud) hud.classList.toggle('hidden', !(state.phase === 'arena' && state.mobileMode));
+      }
+
+      function applyStabilitySettings() {
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.stabilityMode ? 1.25 : 2));
+        renderer.shadowMap.enabled = !(state.stabilityMode && state.mobileMode);
+        dirLight.shadow.mapSize.set(state.stabilityMode ? 1024 : 2048, state.stabilityMode ? 1024 : 2048);
+        updateMobileHudVisibility();
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify({
+            gold: state.gold, upgrades: state.upgrades, statLevels: state.statLevels,
+            bag: state.bag, equippedOverrides: state.equippedOverrides,
+            mobileMode: state.mobileMode, stabilityMode: state.stabilityMode, mobileSens: state.mobileSens
+          }));
+        } catch (_) {}
+      }
+
+      function loadProgress() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+          if (!raw) return;
+          if (typeof raw.gold === 'number') state.gold = raw.gold;
+          if (raw.upgrades) state.upgrades = { ...state.upgrades, ...raw.upgrades };
+          if (raw.statLevels) state.statLevels = { ...state.statLevels, ...raw.statLevels };
+          if (raw.bag) state.bag = raw.bag;
+          if (raw.equippedOverrides) state.equippedOverrides = raw.equippedOverrides;
+          if (typeof raw.mobileMode === 'boolean') state.mobileMode = raw.mobileMode;
+          if (typeof raw.stabilityMode === 'boolean') state.stabilityMode = raw.stabilityMode;
+          if (typeof raw.mobileSens === 'number') state.mobileSens = raw.mobileSens;
+        } catch (_) {}
+      }
+
+      function syncSettingsUI() {
+        const mBtn = document.getElementById('toggle-mobile-mode');
+        const sBtn = document.getElementById('toggle-stability-mode');
+        const sensRange = document.getElementById('mobile-sens-range');
+        const sensLabel = document.getElementById('mobile-sens-label');
+        if (mBtn) {
+          mBtn.textContent = state.mobileMode ? 'ON' : 'OFF';
+          mBtn.className = `px-3.5 py-2 rounded-xl text-xs font-black ${state.mobileMode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}`;
+        }
+        if (sBtn) {
+          sBtn.textContent = state.stabilityMode ? 'ON' : 'OFF';
+          sBtn.className = `px-3.5 py-2 rounded-xl text-xs font-black ${state.stabilityMode ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'}`;
+        }
+        if (sensRange && sensLabel) {
+          sensRange.value = String(state.mobileSens);
+          sensLabel.textContent = `${state.mobileSens.toFixed(1)}x`;
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.style.opacity = '1';
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+      }
+
+      function getStatUpgradeCost(def, lv) { return Math.round((def.baseCost + lv * def.stepCost) * Math.pow(1.22, lv)); }
+
+      function getCombatBonuses() {
+        const s = state.statLevels;
+        return {
+          dmgMult: (state.upgrades.blade ? 1.25 : 1.0) * (1 + s.dmg * 0.15),
+          atkCdMult: Math.max(0.35, 1 - s.atkSpd * 0.08),
+          moveSpdMult: 1 + s.moveSpd * 0.10,
+          skillCdMult: Math.max(0.35, (state.upgrades.focus ? 0.75 : 1.0) * (1 - s.skillCd * 0.09)),
+          skillDmgMult: (state.upgrades.blade ? 1.25 : 1.0) * (1 + s.skillDmg * 0.20),
+          critChance: Math.min(0.85, 0.08 + s.critChance * 0.08),
+          critDmgMult: 1.6 + s.critDmg * 0.22
+        };
+      }
+
+      function getComboDmgMult() { return 1 + Math.min(0.4, Math.max(0, state.combo - 1) * 0.05); }
+
+      function spawnDamagePopup(dmg, isCrit = false, isEnemyHit = true) {
+        const el = document.createElement('div');
+        el.className = `dmg-popup ${isCrit ? 'text-2xl text-amber-300' : isEnemyHit ? 'text-lg text-rose-300' : 'text-lg text-red-500'}`;
+        el.textContent = `${isEnemyHit ? '-' : '피격 -'}${Math.max(1, Math.round(dmg))}${isCrit ? ' CRIT!' : ''}`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 660);
+      }
+
+      function registerHitCombo(isCrit = false) {
+        state.combo = (state.combo || 0) + 1;
+        clearTimeout(state.comboTimer);
+        state.comboTimer = setTimeout(() => {
+          state.combo = 0;
+          document.getElementById('combo-badge')?.classList.remove('active');
+        }, 2600);
+        const badge = document.getElementById('combo-badge');
+        const txt = document.getElementById('combo-text');
+        if (badge && txt) {
+          const bonusPct = Math.round((getComboDmgMult() - 1) * 100);
+          txt.textContent = `${state.combo} HIT${bonusPct > 0 ? ` · +${bonusPct}%` : ''}`;
+          badge.classList.add('active');
+        }
+        if (isCrit) camShake = Math.max(camShake, 0.24);
+      }
+
+      function rollPlayerDamage(baseDmg, isSkill = false) {
+        const b = getCombatBonuses();
+        let total = baseDmg * (isSkill ? b.skillDmgMult : b.dmgMult) * getComboDmgMult();
+        let isCrit = false;
+        if (Math.random() < b.critChance) { total *= b.critDmgMult; isCrit = true; }
+        return { dmg: total, isCrit };
+      }
+
+      function renderStatUpgrades() {
+        const wrapEl = document.getElementById('stat-upgrade-list');
+        if (!wrapEl) return;
+        wrapEl.innerHTML = '';
+        STAT_UPGRADE_DEFS.forEach(def => {
+          const lv = state.statLevels[def.key] || 0;
+          const isMax = lv >= def.maxLv;
+          const cost = getStatUpgradeCost(def, lv);
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-3.5 rounded-2xl bg-slate-900/65 border border-white/10';
+          row.innerHTML = `<div><div class="font-bold text-white">${def.name} <span class="text-sky-300 text-xs">Lv.${lv}/${def.maxLv}</span></div><div class="text-xs text-slate-400">${def.desc}</div></div>
+            <button type="button" class="px-3.5 py-2 rounded-xl text-xs font-extrabold ${isMax ? 'bg-emerald-500/30 text-emerald-200 cursor-default' : 'btn-gold'}">${isMax ? 'MAX' : `${cost}G`}</button>`;
+          const btn = row.querySelector('button');
+          if (!isMax) {
+            btn.onclick = () => {
+              if (state.gold < cost) { showToast('골드가 부족합니다.'); return; }
+              state.gold -= cost; state.statLevels[def.key] = lv + 1;
+              syncGoldUI(); showToast(`${def.name} Lv.${lv + 1} 강화 완료!`);
+            };
+          } else btn.disabled = true;
+          wrapEl.appendChild(row);
+        });
+      }
+
+      function syncGoldUI() {
+        saveProgress();
+        ['lobby-gold', 'shop-gold', 'hud-gold'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = state.gold;
+        });
+        renderStatUpgrades();
+      }
+
+      function getBagKey(id, star = 0) { return `${id}:${star}`; }
+      function parseBagKey(key) { const [id, s] = key.split(':'); return { id, star: Number(s) || 0 }; }
+      function getSpecialSkillCooldown(star = 0) { return Math.max(1, 4 - star); }
+
+      function renderFormationGrid() {
+        const grid = document.getElementById('formation-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const labels = { p: '폰', r: '룩', n: '나이트', b: '비숍', q: '퀸', k: '킹' };
+        const backRank = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+        [['p','p','p','p','p','p','p','p'], backRank].forEach((row, rIdx) => {
+          row.forEach((slot, cIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isKing = slot === 'k';
+            const eq = state.equippedOverrides[slot];
+            const isDark = (rIdx + cIdx) % 2 === 1;
+            btn.className = `py-2 px-1 rounded-lg text-[10px] font-extrabold border transition ${isKing ? 'bg-slate-900/50 border-white/10 text-slate-500 cursor-not-allowed' : isDark ? 'bg-slate-800 hover:bg-amber-400 hover:text-slate-950 border-amber-300/30 text-amber-100' : 'bg-slate-700 hover:bg-amber-400 hover:text-slate-950 border-amber-300/40 text-white'}`;
+            btn.innerHTML = eq ? `<div>${labels[slot]}</div><div class="text-[9px] text-amber-300">${SPECIAL_PIECES[eq.id].name}★${eq.star}</div>` : `<div>${labels[slot]}</div>`;
+            if (!isKing) {
+              btn.onclick = () => {
+                if (!state.pendingEquipKey) return;
+                const { id, star } = parseBagKey(state.pendingEquipKey);
+                if (!SPECIAL_PIECES[id]) return;
+                state.equippedOverrides[slot] = { id, star };
+                state.pendingEquipKey = null;
+                document.getElementById('bag-equip-panel').classList.add('hidden');
+                renderBagUI(); saveProgress();
+                showToast(`${labels[slot]} 전체가 ${SPECIAL_PIECES[id].name} ★${star}(으)로 장착되었습니다!`);
+              };
+            } else btn.disabled = true;
+            grid.appendChild(btn);
+          });
+        });
+      }
+
+      function renderBagUI() {
+        const listEl = document.getElementById('bag-item-list');
+        const summaryEl = document.getElementById('bag-equipped-summary');
+        if (!listEl || !summaryEl) return;
+        const eqEntries = Object.entries(state.equippedOverrides).filter(([, eq]) => eq && SPECIAL_PIECES[eq.id]).map(([slot, eq]) => `${PIECE_STATS[slot].name} → ${SPECIAL_PIECES[eq.id].name}★${eq.star}`);
+        summaryEl.textContent = eqEntries.length ? `현재 장착: ${eqEntries.join(' · ')}` : '현재 장착: 기본 체스 진영';
+        const owned = Object.entries(state.bag).filter(([key, cnt]) => cnt > 0 && SPECIAL_PIECES[parseBagKey(key).id]);
+        if (!owned.length) {
+          listEl.innerHTML = `<div class="p-6 rounded-2xl bg-slate-900/65 border border-white/10 text-center text-sm text-slate-400">가방이 비어 있습니다. 상점에서 기물을 뽑아보세요!</div>`;
+          return;
+        }
+        listEl.innerHTML = '';
+        const grouped = {};
+        owned.forEach(([key, count]) => { const { id, star } = parseBagKey(key); (grouped[id] ||= []).push({ key, star, count }); });
+        Object.entries(grouped).forEach(([id, tiers]) => {
+          const def = SPECIAL_PIECES[id];
+          tiers.sort((a, b) => b.star - a.star);
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 space-y-2.5';
+          card.innerHTML = `<div class="text-left"><div class="flex items-center gap-1.5 flex-wrap"><span class="font-black text-sm" style="color:${def.color}">${def.name}</span><span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-slate-200">${def.rarity}</span></div><div class="text-[11px] text-slate-400 mt-0.5">${def.desc}</div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5" data-tiers="1"></div>`;
+          const tiersEl = card.querySelector('[data-tiers="1"]');
+          tiers.forEach(({ key, star, count }) => {
+            const canFuse = count >= 3;
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-950/70 border border-white/10';
+            row.innerHTML = `<div class="flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap"><span class="text-amber-300">${star > 0 ? `★${star}` : '0성'}</span><span class="text-sky-300">x${count}</span></div>
+              <div class="flex items-center gap-1"><button type="button" data-action="fuse" class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${canFuse ? 'bg-violet-500 hover:bg-violet-400 text-white' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}" ${canFuse ? '' : 'disabled'}>합성</button>
+              <button type="button" data-action="equip" class="btn-gold px-2.5 py-1 rounded-lg text-[10px] whitespace-nowrap">장착</button></div>`;
+            row.querySelector('[data-action="fuse"]').onclick = () => {
+              if ((state.bag[key] || 0) < 3) return;
+              state.bag[key] -= 3; if (state.bag[key] <= 0) delete state.bag[key];
+              const nextKey = getBagKey(id, star + 1);
+              state.bag[nextKey] = (state.bag[nextKey] || 0) + 1;
+              renderBagUI(); saveProgress(); showToast(`합성 성공! ${def.name} ★${star + 1} 획득!`);
+            };
+            row.querySelector('[data-action="equip"]').onclick = () => {
+              state.pendingEquipKey = key;
+              document.getElementById('equip-target-name').textContent = `${def.name} ${star > 0 ? `★${star}` : '0성'}`;
+              renderFormationGrid(); document.getElementById('bag-equip-panel').classList.remove('hidden');
+            };
+            tiersEl.appendChild(row);
+          });
+          listEl.appendChild(card);
+        });
+      }
+
+      function drawRandomSpecialPiece() {
+        const cost = 300;
+        if (state.gold < cost) { showToast(`골드가 부족합니다. (${cost}G 필요)`); return; }
+        state.gold -= cost;
+        const pool = Object.values(SPECIAL_PIECES);
+        let roll = Math.random() * pool.reduce((sum, p) => sum + p.weight, 0), picked = pool[0];
+        for (const p of pool) { roll -= p.weight; if (roll <= 0) { picked = p; break; } }
+        const bKey = getBagKey(picked.id, 0);
+        state.bag[bKey] = (state.bag[bKey] || 0) + 1;
+        syncGoldUI(); renderBagUI();
+        const resEl = document.getElementById('gacha-result');
+        if (resEl) { resEl.classList.remove('hidden'); resEl.innerHTML = `획득! <span style="color:${picked.color}" class="font-black">[${picked.rarity}] ${picked.name}</span> (가방에 추가됨)`; }
+        showToast(`${picked.name} 획득! 가방에서 장착/합성할 수 있습니다.`);
+      }
+
+      function clearBoardHazards() {
+        state.mines.forEach(m => piecesGroup.remove(m.mesh)); state.mines.clear();
+        state.walls.forEach(w => piecesGroup.remove(w.mesh)); state.walls.clear();
+      }
+
+      function placeMineAt(r, c, ownerColor, star = 0, kind = 'mine') {
+        const key = `${r},${c}`;
+        if (state.mines.has(key) || state.walls.has(key)) return;
+        const colorHex = kind === 'frost' ? 0x06b6d4 : 0xf59e0b;
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.52, 0.14, 16), new THREE.MeshStandardMaterial({ color: colorHex, emissive: colorHex, emissiveIntensity: 0.75, metalness: 0.7, roughness: 0.25 }));
+        const pos = getGridWorldPos(r, c); mesh.position.set(pos.x, 0.08, pos.z);
+        piecesGroup.add(mesh); state.mines.set(key, { color: ownerColor, mesh, star, kind });
+      }
+
+      function placeWallAt(r, c) {
+        const key = `${r},${c}`;
+        if (state.walls.has(key)) return;
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 0.82, 1.8, TILE_SIZE * 0.82), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.45 }));
+        const pos = getGridWorldPos(r, c); mesh.position.set(pos.x, 0.9, pos.z);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        piecesGroup.add(mesh); state.walls.set(key, { mesh });
+      }
+
+      function setLobbyStep(step) { ['main', 'mode', 'host', 'ai', 'waiting', 'join'].forEach(s => document.getElementById(`lobby-step-${s}`).classList.toggle('hidden', s !== step)); }
+      function genRoomCode() { const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join(''); }
+
+      function createMarbleTexture(baseHex, veinHex) {
+        const c = document.createElement('canvas'); c.width = c.height = 256;
+        const ctx = c.getContext('2d'); ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 28; i++) {
+          ctx.beginPath(); let y = Math.random() * 256; ctx.moveTo(0, y);
+          for (let x = 0; x <= 256; x += 32) { y += (Math.random() - 0.5) * 26; ctx.lineTo(x, y); }
+          ctx.strokeStyle = veinHex; ctx.globalAlpha = 0.16 + Math.random() * 0.16; ctx.lineWidth = 1.2 + Math.random() * 3.2; ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+        const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; return tex;
+      }
+
+      const marbleLightTex = createMarbleTexture('#f8fafc', '#cbd5e1');
+      const marbleDarkTex = createMarbleTexture('#0f172a', '#1e293b');
+      function getGridWorldPos(r, c) { return new THREE.Vector3((c - 3.5) * TILE_SIZE, 0, (r - 3.5) * TILE_SIZE); }
+
+      function spawnBurst(pos, color, count = 16, speed = 7.2) {
+        for (let i = 0; i < count; i++) {
+          const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 }));
+          m.position.copy(pos);
+          const vel = new THREE.Vector3((Math.random() - 0.5) * 2, Math.random() * 1.6, (Math.random() - 0.5) * 2).normalize().multiplyScalar(speed * (0.4 + Math.random() * 0.9));
+          vfxGroup.add(m); burstParticles.push({ mesh: m, vel, life: 0.55 + Math.random() * 0.3, maxLife: 0.85 });
+        }
+      }
+
+      function spawnShockRing(pos, color, maxScale = 3.8) {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.4, 0.72, 36), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending }));
+        ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, 0.12, pos.z);
+        vfxGroup.add(ring); shockRings.push({ mesh: ring, scale: 0.5, maxScale, life: 0.45 });
+      }
+
+      function triggerHitmarker() {
+        const el = document.getElementById('hitmarker');
+        if (!el) return;
+        el.classList.add('active');
+        clearTimeout(triggerHitmarker._t);
+        triggerHitmarker._t = setTimeout(() => el.classList.remove('active'), 110);
+      }
+
+      function spawnMeleeArc(origin, forward, color, scale = 1.0, heavy = false) {
+        if (activeMeleeSlash) vfxGroup.remove(activeMeleeSlash.mesh);
+        const arc = new THREE.Mesh(new THREE.RingGeometry(1.1 * scale, (heavy ? 2.5 : 1.95) * scale, 24, 1, -Math.PI * 0.42, Math.PI * 0.84), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending }));
+        arc.position.copy(origin).addScaledVector(forward, 1.8).add(new THREE.Vector3(0, -0.25, 0));
+        arc.rotation.x = -Math.PI / 2; arc.rotation.z = Math.atan2(-forward.x, -forward.z);
+        vfxGroup.add(arc); activeMeleeSlash = { mesh: arc, life: 0.22, maxLife: 0.22 };
+      }
+
+      function spawnProjectile(origin, dir, speed, dmg, fromPlayer, color, isCrit = false) {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(fromPlayer ? 0.24 : 0.28, 12, 12), new THREE.MeshBasicMaterial({ color }));
+        m.position.copy(origin); vfxGroup.add(m);
+        projectiles.push({ mesh: m, vel: dir.clone().normalize().multiplyScalar(speed), dmg, fromPlayer, color, isCrit, life: 2.2 });
+      }
+
+      function buildBoard() {
+        boardGroup.clear(); tileMeshes.length = 0;
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 8 + 1.5, 0.9, TILE_SIZE * 8 + 1.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.72, roughness: 0.26 }));
+        frame.position.y = -0.6; frame.receiveShadow = true; boardGroup.add(frame);
+        const goldTrim = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE * 8 + 1.05, 0.16, TILE_SIZE * 8 + 1.05), new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.88, roughness: 0.18 }));
+        goldTrim.position.y = -0.14; boardGroup.add(goldTrim);
+        const lightMat = new THREE.MeshStandardMaterial({ map: marbleLightTex, roughness: 0.25, metalness: 0.12 });
+        const darkMat = new THREE.MeshStandardMaterial({ map: marbleDarkTex, roughness: 0.34, metalness: 0.22 });
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const tile = new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE - 0.06, 0.32, TILE_SIZE - 0.06), (r + c) % 2 === 0 ? lightMat : darkMat);
+          const pos = getGridWorldPos(r, c); tile.position.set(pos.x, -0.15, pos.z);
+          tile.receiveShadow = true; tile.userData = { r, c };
+          boardGroup.add(tile); tileMeshes.push(tile);
+        }
+      }
+
+      function buildArena() {
+        arenaGroup.clear(); ambientParticles.length = 0;
+        const floor = new THREE.Mesh(new THREE.CylinderGeometry(18.5, 19, 0.9, 64), new THREE.MeshStandardMaterial({ map: marbleDarkTex, metalness: 0.45, roughness: 0.36 }));
+        floor.position.y = -0.45; floor.receiveShadow = true; arenaGroup.add(floor);
+        const count = 180, positions = new Float32Array(count * 3);
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2, rad = 2 + Math.random() * 16;
+          positions[i * 3] = Math.cos(angle) * rad; positions[i * 3 + 1] = 0.5 + Math.random() * 9.5; positions[i * 3 + 2] = Math.sin(angle) * rad;
+        }
+        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.18, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending }));
+        arenaGroup.add(pts); ambientParticles.push(pts);
+      }
+
+      function createPieceMesh(type, color) {
+        const g = new THREE.Group(), isWhite = color === 'w';
+        const mat = new THREE.MeshStandardMaterial({ color: isWhite ? 0xf8fafc : 0x161d2b, roughness: isWhite ? 0.2 : 0.3, metalness: isWhite ? 0.16 : 0.55 });
+        const trimMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.16 });
+        const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.88, 0.22, 24), mat); plinth.position.y = 0.11; g.add(plinth);
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.78, 0.18, 24), trimMat); base.position.y = 0.26; g.add(base);
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.56, type === 'p' ? 1.1 : 1.9, 18), mat); body.position.y = 1.0; g.add(body);
+        const head = new THREE.Mesh(type === 'k' ? new THREE.OctahedronGeometry(0.55, 0) : new THREE.SphereGeometry(0.45, 16, 16), trimMat); head.position.y = type === 'p' ? 1.7 : 2.3; g.add(head);
+        return g;
+      }
+
+      function initBoardState() {
+        clearTimeout(state.aiTimer); state.aiTimer = null; state.moveAnim = null; state.selected = null; state.turn = 'w'; state.boardSkillMode = null;
+        clearBoardHazards(); piecesGroup.clear(); document.getElementById('floating-hp-layer').innerHTML = '';
+        const backRank = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+        const hpMult = state.upgrades.armor ? 1.35 : 1.0;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          state.board[r][c] = null;
+          let type = null, color = null;
+          if (r === 0) { type = backRank[c]; color = 'b'; }
+          else if (r === 1) { type = 'p'; color = 'b'; }
+          else if (r === 6) { type = 'p'; color = 'w'; }
+          else if (r === 7) { type = backRank[c]; color = 'w'; }
+          if (type) {
+            const baseHp = Math.round(PIECE_STATS[type].hp * hpMult);
+            const eq = (color === 'w' && type !== 'k') ? (state.equippedOverrides[type] || null) : null;
+            const mesh = createPieceMesh(type, color);
+            mesh.position.copy(getGridWorldPos(r, c)); piecesGroup.add(mesh);
+            const hpWrap = document.createElement('div'); hpWrap.className = 'floating-hp';
+            hpWrap.innerHTML = `<div class="floating-hp-track"><div class="floating-hp-fill" style="width:100%"></div></div>`;
+            document.getElementById('floating-hp-layer').appendChild(hpWrap);
+            state.board[r][c] = { type, specialId: eq ? eq.id : null, specialStar: eq ? eq.star : 0, skillCd: 0, color, hp: baseHp, maxHp: baseHp, mesh, hpEl: hpWrap, hpFill: hpWrap.firstElementChild.firstElementChild };
+          }
+        }
+        updateTurnBadge();
+      }
+
+      function updateTurnBadge() {
+        const badge = document.getElementById('turn-badge');
+        badge.textContent = state.turn === 'w' ? '백 턴' : '흑 턴';
+        const skillBtn = document.getElementById('btn-board-skill');
+        if (!skillBtn) return;
+        if (state.phase === 'board' && state.turn === 'w' && state.selected) {
+          const p = state.board[state.selected.r][state.selected.c];
+          if (p && p.specialId && SPECIAL_PIECES[p.specialId]) {
+            skillBtn.classList.remove('hidden');
+            skillBtn.textContent = (p.skillCd || 0) > 0 ? `${SPECIAL_PIECES[p.specialId].name} (${p.skillCd}턴)` : (state.boardSkillMode ? '대상 칸 클릭 (취소)' : `${SPECIAL_PIECES[p.specialId].name} 스킬`);
+            skillBtn.disabled = (p.skillCd || 0) > 0;
+            return;
+          }
+        }
+        skillBtn.classList.add('hidden');
+      }
+
+      function tickBoardCooldowns(colorJustEnded) {
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const p = state.board[r][c];
+          if (p && p.color === colorJustEnded && (p.skillCd || 0) > 0) p.skillCd = Math.max(0, p.skillCd - 1);
+        }
+      }
+
+      function clearHighlights() {
+        highlightMeshes.forEach(m => scene.remove(m)); highlightMeshes.length = 0;
+        if (selectedRingMesh) { scene.remove(selectedRingMesh); selectedRingMesh = null; }
+      }
+
+      function showHighlights(r, c) {
+        clearHighlights();
+        const selPos = getGridWorldPos(r, c);
+        selectedRingMesh = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.08, 32), new THREE.MeshBasicMaterial({ color: 0xeab308, side: THREE.DoubleSide }));
+        selectedRingMesh.rotation.x = -Math.PI / 2; selectedRingMesh.position.set(selPos.x, 0.16, selPos.z); scene.add(selectedRingMesh);
+        getLegalMoves(r, c).forEach(([nr, nc]) => {
+          const color = state.board[nr][nc] ? 0xe11d48 : 0x0284c7;
+          const pos = getGridWorldPos(nr, nc);
+          const ring = new THREE.Mesh(new THREE.RingGeometry(0.72, 0.94, 24), new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+          ring.rotation.x = -Math.PI / 2; ring.position.set(pos.x, 0.19, pos.z);
+          scene.add(ring); highlightMeshes.push(ring);
+        });
+      }
+
+      function isInside(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+      function getLegalMoves(r, c) {
+        const piece = state.board[r][c];
+        if (!piece) return [];
+        const moves = [], dir = piece.color === 'w' ? -1 : 1, startRow = piece.color === 'w' ? 6 : 1;
+        const isBlocked = (nr, nc) => state.walls.has(`${nr},${nc}`);
+        const pushLine = (dirs, maxDist) => dirs.forEach(([dr, dc]) => {
+          for (let step = 1; step <= maxDist; step++) {
+            const nr = r + dr * step, nc = c + dc * step;
+            if (!isInside(nr, nc) || isBlocked(nr, nc)) break;
+            const target = state.board[nr][nc];
+            if (!target) moves.push([nr, nc]); else { if (target.color !== piece.color) moves.push([nr, nc]); break; }
+          }
+        });
+        if (piece.specialId === 'sapper' || piece.specialId === 'healer') { pushLine([[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]], 1); return moves; }
+        if (piece.specialId === 'architect') { pushLine([[-1,0],[1,0],[0,-1],[0,1]], 2); return moves; }
+        if (piece.specialId === 'sniper') { pushLine([[-1,0],[1,0],[0,-1],[0,1]], 4); return moves; }
+        if (piece.specialId === 'vanguard') { pushLine([[dir,0],[dir,-1],[dir,1]], 2); return moves; }
+        if (piece.specialId === 'frostmage') { pushLine([[-1,-1],[-1,1],[1,-1],[1,1]], 3); return moves; }
+        if (piece.type === 'p') {
+          if (isInside(r + dir, c) && !isBlocked(r + dir, c) && !state.board[r + dir][c]) {
+            moves.push([r + dir, c]);
+            if (r === startRow && !isBlocked(r + dir * 2, c) && !state.board[r + dir * 2][c]) moves.push([r + dir * 2, c]);
+          }
+          [-1, 1].forEach(dc => { const nc = c + dc; if (isInside(r + dir, nc) && state.board[r + dir][nc]?.color !== piece.color && state.board[r + dir][nc]) moves.push([r + dir, nc]); });
+        } else if (piece.type === 'n') {
+          [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => { const nr = r + dr, nc = c + dc; if (isInside(nr, nc) && !isBlocked(nr, nc) && state.board[nr][nc]?.color !== piece.color) moves.push([nr, nc]); });
+        } else if (piece.type === 'k') {
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { if (!dr && !dc) continue; const nr = r + dr, nc = c + dc; if (isInside(nr, nc) && !isBlocked(nr, nc) && state.board[nr][nc]?.color !== piece.color) moves.push([nr, nc]); }
+        } else {
+          const dirs = [];
+          if (piece.type === 'r' || piece.type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          if (piece.type === 'b' || piece.type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+          pushLine(dirs, 7);
+        }
+        return moves;
+      }
+
+      function beginBoardMove(fromR, fromC, toR, toC) {
+        const attacker = state.board[fromR][fromC];
+        if (!attacker || state.moveAnim) return;
+        clearTimeout(state.aiTimer); state.aiTimer = null; state.selected = null; state.boardSkillMode = null; clearHighlights();
+        state.moveAnim = { fromR, fromC, toR, toC, attacker, defender: state.board[toR][toC], startPos: getGridWorldPos(fromR, fromC), endPos: getGridWorldPos(toR, toC), t: 0, duration: 0.34 };
+      }
+
+      function finishBoardMove(anim) {
+        const { fromR, fromC, toR, toC, attacker, defender } = anim;
+        const mineKey = `${toR},${toC}`;
+        if (state.mines.has(mineKey) && state.mines.get(mineKey).color !== attacker.color) {
+          const mine = state.mines.get(mineKey); piecesGroup.remove(mine.mesh); state.mines.delete(mineKey);
+          piecesGroup.remove(attacker.mesh); attacker.hpEl?.remove(); state.board[fromR][fromC] = null;
+          showToast(mine.kind === 'frost' ? '빙결 함정 발동!' : '지뢰 폭발!');
+          tickBoardCooldowns(state.turn); state.turn = state.turn === 'w' ? 'b' : 'w'; updateTurnBadge(); scheduleAiTurn(); return;
+        }
+        if (defender) { startArenaDuel(fromR, fromC, toR, toC, attacker, defender); return; }
+        state.board[toR][toC] = attacker; state.board[fromR][fromC] = null; attacker.mesh.position.copy(getGridWorldPos(toR, toC));
+        tickBoardCooldowns(state.turn); state.turn = state.turn === 'w' ? 'b' : 'w'; updateTurnBadge(); scheduleAiTurn();
+      }
+
+      function scheduleAiTurn() {
+        clearTimeout(state.aiTimer); state.aiTimer = null;
+        if (state.phase !== 'board' || state.mode !== 'ai' || state.turn !== 'b') return;
+        state.aiTimer = setTimeout(() => {
+          if (state.phase !== 'board' || state.mode !== 'ai' || state.turn !== 'b' || state.moveAnim) return;
+          const candidates = [];
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+            const p = state.board[r][c];
+            if (!p || p.color !== 'b') continue;
+            getLegalMoves(r, c).forEach(([nr, nc]) => candidates.push({ r, c, nr, nc, score: (state.board[nr][nc] ? 80 : 0) + nr + Math.random() * 6 }));
+          }
+          if (!candidates.length) return;
+          candidates.sort((a, b) => b.score - a.score);
+          const pick = candidates[0];
+          beginBoardMove(pick.r, pick.c, pick.nr, pick.nc);
+        }, 550);
+      }
+
+      const viewModelGroup = new THREE.Group();
+      let viewKick = 0, fpsYaw = 0, fpsPitch = 0, camShake = 0, kingSlamAnim = null, pawnChargeAnim = null;
+
+      function buildViewModel(pieceType, accentColor) {
+        viewModelGroup.clear();
+        const bladeMat = new THREE.MeshStandardMaterial({ color: accentColor, emissive: accentColor, emissiveIntensity: 0.6, metalness: 0.86, roughness: 0.18 });
+        const hiltMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.75, roughness: 0.28 });
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.3), bladeMat); blade.position.set(0.45, -0.34, -1.2);
+        const hilt = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 0.5), hiltMat); hilt.position.set(0.45, -0.34, -0.65);
+        viewModelGroup.add(blade, hilt);
+        if (!viewModelGroup.parent) camera.add(viewModelGroup);
+      }
+
+      function firePlayerAttack(isSkill) {
+        if (state.phase !== 'arena' || !state.duel) return;
+        const d = state.duel, stats = PIECE_STATS[d.playerPiece.type], b = getCombatBonuses();
+        if (!isSkill) {
+          if (d.atkCd > 0) return;
+          d.atkCd = 0.45 * b.atkCdMult; viewKick = 0.85;
+          const { dmg, isCrit } = rollPlayerDamage(stats.atk, false);
+          if (stats.ranged) {
+            const aim = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation).normalize();
+            spawnProjectile(d.p1Pos.clone().add(new THREE.Vector3(0, -0.1, 0)), aim, 28, dmg, true, stats.color, isCrit);
+          } else {
+            const forward = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw)).normalize();
+            spawnMeleeArc(d.p1Pos, forward, stats.color, 1.0, false);
+            if (d.p1Pos.clone().setY(0).distanceTo(d.p2Pos.clone().setY(0)) < 5.6) {
+              d.p2Hp -= dmg; updateArenaHpBars(); triggerHitmarker(); registerHitCombo(isCrit); spawnDamagePopup(dmg, isCrit, true);
+            }
+          }
+          return;
+        }
+        if (d.skillCd > 0) return;
+        d.skillCd = stats.cd * b.skillCdMult; viewKick = 1.0;
+        const { dmg, isCrit } = rollPlayerDamage(stats.atk * 1.9, true);
+        if (d.playerPiece.type === 'k') { kingSlamAnim = { t: 0, duration: 0.72, dealt: false }; return; }
+        if (d.playerPiece.type === 'p') { pawnChargeAnim = { t: 0, duration: 0.36, dealt: false }; return; }
+        const aim = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation).normalize();
+        for (let s = -1; s <= 1; s++) {
+          const spread = aim.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), s * 0.14);
+          spawnProjectile(d.p1Pos.clone().add(new THREE.Vector3(0, -0.1, 0)), spread, 30, dmg * 0.65, true, stats.color, isCrit);
+        }
+      }
+
+      function startArenaDuel(fromR, fromC, toR, toC, attacker, defender) {
+        state.phase = 'arena';
+        document.getElementById('board-hud').classList.add('hidden');
+        document.getElementById('arena-hud').classList.remove('hidden');
+        updateMobileHudVisibility();
+        document.getElementById('floating-hp-layer').innerHTML = '';
+        const playerPiece = attacker.color === 'w' ? attacker : defender;
+        const enemyPiece = attacker.color === 'w' ? defender : attacker;
+        playerPiece.mesh.visible = false; enemyPiece.mesh.visible = false;
+        const playerStart = getGridWorldPos(attacker === playerPiece ? fromR : toR, attacker === playerPiece ? fromC : toC);
+        const enemyStart = getGridWorldPos(attacker === enemyPiece ? fromR : toR, attacker === enemyPiece ? fromC : toC);
+        const toEnemy = enemyStart.clone().sub(playerStart).setY(0);
+        const initYaw = Math.atan2(-toEnemy.x, -toEnemy.z);
+        const enemyMesh = createPieceMesh(enemyPiece.type, enemyPiece.color);
+        enemyMesh.scale.setScalar(1.2); enemyMesh.position.copy(enemyStart); scene.add(enemyMesh);
+        state.duel = {
+          fromR, fromC, toR, toC, attacker, defender, playerPiece, enemyPiece, enemyMesh,
+          p1Pos: new THREE.Vector3(playerStart.x, 1.8, playerStart.z), p2Pos: new THREE.Vector3(enemyStart.x, 0, enemyStart.z),
+          p1Hp: playerPiece.hp, p1MaxHp: playerPiece.maxHp, p2Hp: enemyPiece.hp, p2MaxHp: enemyPiece.maxHp,
+          atkCd: 0, skillCd: 0, dashCd: 0, aiFireCd: 1.0, aiSkillCd: 2.8, aiStrafeDir: 1, aiStrafeTimer: 1.2
+        };
+        fpsYaw = initYaw; fpsPitch = 0; viewKick = 0; camShake = 0;
+        buildViewModel(playerPiece.type, PIECE_STATS[playerPiece.type].color);
+        updateArenaHpBars();
+        if (!state.mobileMode) {
+          const lockPromise = renderer.domElement.requestPointerLock?.();
+          if (lockPromise && typeof lockPromise.catch === 'function') lockPromise.catch(() => {});
+        }
+        showToast(state.mobileMode ? '모바일 결투 시작! 조이스틱·드래그·버튼으로 조작하세요.' : '결투 시작! 클릭해 마우스 고정');
+      }
+
+      function updateArenaHpBars() {
+        if (!state.duel) return;
+        const d = state.duel;
+        document.getElementById('p1-hp-bar').style.width = `${Math.max(0, d.p1Hp / d.p1MaxHp) * 100}%`;
+        document.getElementById('p2-hp-bar').style.width = `${Math.max(0, d.p2Hp / d.p2MaxHp) * 100}%`;
+      }
+
+      function endArenaDuel(playerWon) {
+        const d = state.duel; if (!d) return;
+        scene.remove(d.enemyMesh); viewModelGroup.clear();
+        try { document.exitPointerLock?.(); } catch (_) {}
+        const winner = playerWon ? d.playerPiece : d.enemyPiece, loser = playerWon ? d.enemyPiece : d.playerPiece;
+        winner.hp = Math.max(25, Math.round(playerWon ? d.p1Hp : d.p2Hp)); winner.mesh.visible = true;
+        piecesGroup.remove(loser.mesh); loser.hpEl?.remove();
+        if (winner === d.attacker) { state.board[d.toR][d.toC] = d.attacker; state.board[d.fromR][d.fromC] = null; d.attacker.mesh.position.copy(getGridWorldPos(d.toR, d.toC)); }
+        else state.board[d.fromR][d.fromC] = null;
+        if (playerWon) state.gold += 120;
+        document.getElementById('floating-hp-layer').innerHTML = '';
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const p = state.board[r][c]; if (!p) continue;
+          const hpWrap = document.createElement('div'); hpWrap.className = 'floating-hp';
+          hpWrap.innerHTML = `<div class="floating-hp-track"><div class="floating-hp-fill" style="width:${Math.max(0,(p.hp/p.maxHp)*100)}%"></div></div>`;
+          document.getElementById('floating-hp-layer').appendChild(hpWrap);
+          p.hpEl = hpWrap; p.hpFill = hpWrap.firstElementChild.firstElementChild;
+        }
+        state.duel = null;
+        document.getElementById('arena-hud').classList.add('hidden');
+        updateMobileHudVisibility();
+        if (loser.type === 'k') { triggerVictory(winner.color === 'w'); return; }
+        state.phase = 'board'; document.getElementById('board-hud').classList.remove('hidden');
+        tickBoardCooldowns(state.turn); state.turn = state.turn === 'w' ? 'b' : 'w'; updateTurnBadge(); syncGoldUI(); scheduleAiTurn();
+      }
+
+      function triggerVictory(whiteWon) {
+        state.phase = 'gameover';
+        if (whiteWon) state.gold += 300;
+        syncGoldUI();
+        document.getElementById('gameover-title').textContent = whiteWon ? 'VICTORY' : 'DEFEAT';
+        document.getElementById('gameover-modal').classList.remove('hidden');
+      }
+
+      function startGameSession() {
+        document.getElementById('lobby-overlay').classList.add('hidden');
+        document.getElementById('gameover-modal').classList.add('hidden');
+        document.getElementById('arena-hud').classList.add('hidden');
+        updateMobileHudVisibility();
+        document.getElementById('board-hud').classList.remove('hidden');
+        state.phase = 'board';
+        initBoardState(); syncGoldUI();
+      }
+
+      const keys = {};
+      window.addEventListener('keydown', e => {
+        if (e.altKey && (e.code === 'KeyA' || e.key.toLowerCase() === 'a')) {
+          e.preventDefault(); state.adminMode = !state.adminMode;
+          document.getElementById('admin-panel').classList.toggle('hidden', !state.adminMode); return;
+        }
+        keys[e.code] = true;
+        if (e.code === 'Space' && state.phase === 'arena' && state.duel && state.duel.dashCd <= 0) {
+          e.preventDefault(); state.duel.dashCd = 1.6;
+          const forward = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
+          state.duel.p1Pos.addScaledVector(forward, 3.2);
+          spawnShockRing(state.duel.p1Pos.clone().setY(0.1), 0x34d399, 2.5);
+        }
+      });
+      window.addEventListener('keyup', e => { keys[e.code] = false; });
+      window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+      window.addEventListener('contextmenu', e => { if (state.phase === 'arena') e.preventDefault(); });
+
+      window.addEventListener('mousemove', e => {
+        if (state.phase !== 'arena' || state.mobileMode) return;
+        const sens = 0.0024;
+        if (document.pointerLockElement === renderer.domElement) {
+          fpsYaw -= e.movementX * sens;
+          fpsPitch = Math.max(-1.1, Math.min(1.1, fpsPitch - e.movementY * sens));
+        }
+      });
+
+      const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
+      renderer.domElement.addEventListener('mousedown', e => {
+        if (state.phase === 'arena') {
+          if (!state.mobileMode && document.pointerLockElement !== renderer.domElement) {
+            const p = renderer.domElement.requestPointerLock?.();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+          if (e.button === 0) firePlayerAttack(false);
+          if (e.button === 2) firePlayerAttack(true);
+          return;
+        }
+        if (state.phase !== 'board' || state.moveAnim || state.turn !== 'w') return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(tileMeshes);
+        if (!hits.length) return;
+        const { r, c } = hits[0].object.userData;
+        if (state.selected) {
+          if (getLegalMoves(state.selected.r, state.selected.c).some(([lr, lc]) => lr === r && lc === c)) {
+            beginBoardMove(state.selected.r, state.selected.c, r, c); return;
+          }
+        }
+        const clicked = state.board[r][c];
+        if (clicked && clicked.color === 'w') { state.selected = { r, c }; showHighlights(r, c); updateTurnBadge(); }
+        else { state.selected = null; clearHighlights(); updateTurnBadge(); }
+      });
+
+      // 모바일 조이스틱 / 시점 드래그 / 버튼
+      const joyEl = document.getElementById('mobile-joystick'), knobEl = document.getElementById('mobile-joystick-knob'), lookEl = document.getElementById('mobile-look-zone');
+      let joyTouchId = null, lookTouchId = null, lookLastX = 0, lookLastY = 0;
+      const mobileMoveVec = { x: 0, y: 0 };
+      function resetJoystick() { joyTouchId = null; mobileMoveVec.x = mobileMoveVec.y = 0; if (knobEl) knobEl.style.transform = 'translate(0px,0px)'; }
+      if (joyEl) {
+        joyEl.addEventListener('touchstart', e => { e.preventDefault(); joyTouchId = e.changedTouches[0].identifier; }, { passive: false });
+        joyEl.addEventListener('touchmove', e => {
+          e.preventDefault();
+          const rect = joyEl.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2, maxR = rect.width * 0.38;
+          for (const t of e.changedTouches) {
+            if (t.identifier !== joyTouchId) continue;
+            let dx = t.clientX - cx, dy = t.clientY - cy;
+            const len = Math.hypot(dx, dy);
+            if (len > maxR) { dx = (dx / len) * maxR; dy = (dy / len) * maxR; }
+            mobileMoveVec.x = dx / maxR; mobileMoveVec.y = dy / maxR;
+            if (knobEl) knobEl.style.transform = `translate(${dx}px,${dy}px)`;
+          }
+        }, { passive: false });
+        const endJoy = e => { for (const t of e.changedTouches) if (t.identifier === joyTouchId) resetJoystick(); };
+        joyEl.addEventListener('touchend', endJoy); joyEl.addEventListener('touchcancel', endJoy);
+      }
+      if (lookEl) {
+        lookEl.addEventListener('touchstart', e => { e.preventDefault(); const t = e.changedTouches[0]; lookTouchId = t.identifier; lookLastX = t.clientX; lookLastY = t.clientY; }, { passive: false });
+        lookEl.addEventListener('touchmove', e => {
+          e.preventDefault();
+          for (const t of e.changedTouches) {
+            if (t.identifier !== lookTouchId) continue;
+            const dx = t.clientX - lookLastX, dy = t.clientY - lookLastY;
+            lookLastX = t.clientX; lookLastY = t.clientY;
+            const sens = 0.0042 * (state.mobileSens || 1.0);
+            fpsYaw -= dx * sens; fpsPitch = Math.max(-1.1, Math.min(1.1, fpsPitch - dy * sens));
+          }
+        }, { passive: false });
+        const endLook = e => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; };
+        lookEl.addEventListener('touchend', endLook); lookEl.addEventListener('touchcancel', endLook);
+      }
+      document.getElementById('m-btn-atk').addEventListener('touchstart', e => { e.preventDefault(); firePlayerAttack(false); }, { passive: false });
+      document.getElementById('m-btn-skill').addEventListener('touchstart', e => { e.preventDefault(); firePlayerAttack(true); }, { passive: false });
+      document.getElementById('m-btn-dash').addEventListener('touchstart', e => {
+        e.preventDefault();
+        if (state.phase === 'arena' && state.duel && state.duel.dashCd <= 0) {
+          state.duel.dashCd = 1.6;
+          const forward = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
+          state.duel.p1Pos.addScaledVector(forward, 3.2);
+          spawnShockRing(state.duel.p1Pos.clone().setY(0.1), 0x34d399, 2.5);
+        }
+      }, { passive: false });
+      window.addEventListener('touchcancel', () => { resetJoystick(); lookTouchId = null; });
+
+      // UI 버튼 바인딩
+      document.getElementById('btn-play').onclick = () => setLobbyStep('mode');
+      document.getElementById('btn-create-room').onclick = () => setLobbyStep('host');
+      document.getElementById('btn-join-room-open').onclick = () => setLobbyStep('join');
+      document.getElementById('btn-ai-menu').onclick = () => setLobbyStep('ai');
+      document.querySelectorAll('[data-back]').forEach(btn => { btn.onclick = () => setLobbyStep(btn.dataset.back); });
+      document.querySelectorAll('.ai-diff').forEach(btn => { btn.onclick = () => { state.mode = 'ai'; state.aiDiff = btn.dataset.ai; startGameSession(); }; });
+      document.getElementById('btn-friend-room').onclick = () => { state.mode = 'friend'; state.roomCode = genRoomCode(); document.getElementById('room-code-display').textContent = state.roomCode; setLobbyStep('waiting'); };
+      document.getElementById('btn-simulate-friend').onclick = () => { document.getElementById('room-status-text').textContent = '친구 입장 완료!'; };
+      document.getElementById('btn-start-friend-game').onclick = () => startGameSession();
+      document.getElementById('btn-join-submit').onclick = () => { const code = document.getElementById('join-code-input').value.trim().toUpperCase(); if (code.length < 4) return; state.mode = 'friend'; state.roomCode = code; startGameSession(); };
+      document.getElementById('btn-open-shop').onclick = () => { syncGoldUI(); document.getElementById('shop-modal').classList.remove('hidden'); };
+      document.getElementById('btn-close-shop').onclick = () => document.getElementById('shop-modal').classList.add('hidden');
+      document.getElementById('btn-gacha-draw').onclick = drawRandomSpecialPiece;
+      document.getElementById('btn-open-bag').onclick = () => { renderBagUI(); document.getElementById('bag-modal').classList.remove('hidden'); };
+      document.getElementById('btn-close-bag').onclick = () => document.getElementById('bag-modal').classList.add('hidden');
+      document.getElementById('btn-cancel-equip').onclick = () => { state.pendingEquipKey = null; document.getElementById('bag-equip-panel').classList.add('hidden'); };
+      document.getElementById('btn-open-settings').onclick = () => { syncSettingsUI(); document.getElementById('settings-modal').classList.remove('hidden'); };
+      const closeSettings = () => document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('btn-close-settings').onclick = closeSettings;
+      document.getElementById('btn-close-settings-x').onclick = closeSettings;
+      document.getElementById('toggle-mobile-mode').onclick = () => { state.mobileMode = !state.mobileMode; syncSettingsUI(); applyStabilitySettings(); saveProgress(); showToast(state.mobileMode ? '모바일 터치 모드 ON' : '모바일 터치 모드 OFF'); };
+      document.getElementById('toggle-stability-mode').onclick = () => { state.stabilityMode = !state.stabilityMode; syncSettingsUI(); applyStabilitySettings(); saveProgress(); showToast(state.stabilityMode ? '안정성 모드 ON' : '안정성 모드 OFF'); };
+      document.getElementById('mobile-sens-range').oninput = e => { state.mobileSens = Number(e.target.value) || 1.0; syncSettingsUI(); saveProgress(); };
+      document.getElementById('btn-reset-save').onclick = () => { try { localStorage.removeItem(SAVE_KEY); } catch (_) {} showToast('저장 데이터 초기화 완료. 새로고침하세요.'); };
+
+      document.querySelectorAll('.shop-buy').forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.dataset.upgrade, cost = Number(btn.dataset.cost);
+          if (state.upgrades[key] || state.gold < cost) return;
+          state.gold -= cost; state.upgrades[key] = true; btn.textContent = '보유중'; btn.disabled = true; syncGoldUI();
+        };
+      });
+      document.getElementById('btn-board-lobby').onclick = () => { clearTimeout(state.aiTimer); state.phase = 'lobby'; document.getElementById('board-hud').classList.add('hidden'); document.getElementById('lobby-overlay').classList.remove('hidden'); setLobbyStep('main'); };
+      document.getElementById('btn-rematch').onclick = () => startGameSession();
+      document.getElementById('btn-gameover-lobby').onclick = () => { state.phase = 'lobby'; document.getElementById('gameover-modal').classList.add('hidden'); document.getElementById('lobby-overlay').classList.remove('hidden'); setLobbyStep('main'); };
+      document.getElementById('btn-admin-close').onclick = () => { state.adminMode = false; document.getElementById('admin-panel').classList.add('hidden'); };
+      document.getElementById('btn-admin-gold').onclick = () => { state.gold += 10000; syncGoldUI(); };
+      document.getElementById('btn-admin-max').onclick = () => { state.upgrades = { blade: true, focus: true, armor: true }; STAT_UPGRADE_DEFS.forEach(d => state.statLevels[d.key] = d.maxLv); syncGoldUI(); };
+      document.getElementById('btn-admin-heal').onclick = () => { if (state.duel) { state.duel.p1Hp = state.duel.p1MaxHp; updateArenaHpBars(); } };
+      document.getElementById('btn-admin-win').onclick = () => { if (state.duel) endArenaDuel(true); };
+      document.getElementById('btn-admin-god').onclick = () => { state.godMode = !state.godMode; document.getElementById('btn-admin-god').textContent = `무적 모드: ${state.godMode ? 'ON' : 'OFF'}`; };
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.stabilityMode ? 1.25 : 2));
+      });
+
+      loadProgress(); buildBoard(); buildArena(); applyStabilitySettings(); syncSettingsUI(); syncGoldUI();
+
+      let lastTime = performance.now(), lobbyAngle = 0, boardCamYaw = 0, boardCamPitch = 0.76, boardCamDist = 20.8;
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+
+        if (state.phase === 'lobby') {
+          lobbyAngle += dt * 0.28;
+          camera.position.set(Math.sin(lobbyAngle) * 18.5, 11.5, Math.cos(lobbyAngle) * 18.5);
+          camera.lookAt(0, 0.8, 0);
+        } else if (state.phase === 'board') {
+          if (keys['ArrowLeft']) boardCamYaw += dt * 1.85;
+          if (keys['ArrowRight']) boardCamYaw -= dt * 1.85;
+          const horizDist = Math.cos(boardCamPitch) * boardCamDist;
+          camera.position.lerp(new THREE.Vector3(Math.sin(boardCamYaw) * horizDist, Math.sin(boardCamPitch) * boardCamDist, Math.cos(boardCamYaw) * horizDist), Math.min(1, dt * 8));
+          camera.lookAt(0, 0, 0);
+          if (state.moveAnim) {
+            const anim = state.moveAnim; anim.t += dt / anim.duration; const u = Math.min(1, anim.t);
+            anim.attacker.mesh.position.lerpVectors(anim.startPos, anim.endPos, u * u * (3 - 2 * u));
+            anim.attacker.mesh.position.y = Math.sin(u * Math.PI) * 1.15;
+            if (u >= 1) { state.moveAnim = null; anim.attacker.mesh.position.y = 0; finishBoardMove(anim); }
+          }
+          for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+            const p = state.board[r][c]; if (!p || !p.hpEl) continue;
+            const proj = p.mesh.position.clone().add(new THREE.Vector3(0, 3.35, 0)).project(camera);
+            if (proj.z > 1) p.hpEl.style.display = 'none';
+            else { p.hpEl.style.display = 'block'; p.hpEl.style.left = `${(proj.x * 0.5 + 0.5) * window.innerWidth}px`; p.hpEl.style.top = `${(-proj.y * 0.5 + 0.5) * window.innerHeight}px`; p.hpFill.style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`; }
+          }
+        } else if (state.phase === 'arena' && state.duel) {
+          const d = state.duel, stats = PIECE_STATS[d.playerPiece.type], b = getCombatBonuses();
+          d.atkCd = Math.max(0, d.atkCd - dt); d.skillCd = Math.max(0, d.skillCd - dt); d.dashCd = Math.max(0, d.dashCd - dt);
+          document.getElementById('atk-cd-bar').style.width = `${Math.max(0, (1 - d.atkCd / (0.45 * b.atkCdMult)) * 100)}%`;
+          document.getElementById('skill-cd-bar').style.width = `${Math.max(0, (1 - d.skillCd / (stats.cd * b.skillCdMult)) * 100)}%`;
+          document.getElementById('dash-cd-bar').style.width = `${Math.max(0, (1 - d.dashCd / 1.6) * 100)}%`;
+          const speed = 9.2 * b.moveSpdMult;
+          const forward = new THREE.Vector3(-Math.sin(fpsYaw), 0, -Math.cos(fpsYaw));
+          const right = new THREE.Vector3(Math.cos(fpsYaw), 0, -Math.sin(fpsYaw));
+          const move = new THREE.Vector3();
+          if (keys['KeyW']) move.add(forward); if (keys['KeyS']) move.sub(forward); if (keys['KeyD']) move.add(right); if (keys['KeyA']) move.sub(right);
+          if (state.mobileMode && (Math.abs(mobileMoveVec.x) > 0.08 || Math.abs(mobileMoveVec.y) > 0.08)) { move.addScaledVector(forward, -mobileMoveVec.y); move.addScaledVector(right, mobileMoveVec.x); }
+          if (move.lengthSq() > 0) { move.normalize(); d.p1Pos.x += move.x * speed * dt; d.p1Pos.z += move.z * speed * dt; }
+          const boardBound = TILE_SIZE * 3.8;
+          d.p1Pos.x = Math.max(-boardBound, Math.min(boardBound, d.p1Pos.x));
+          d.p1Pos.z = Math.max(-boardBound, Math.min(boardBound, d.p1Pos.z));
+          const toPlayer = new THREE.Vector3(d.p1Pos.x - d.p2Pos.x, 0, d.p1Pos.z - d.p2Pos.z);
+          const dist = toPlayer.length(), dirToPlayer = dist > 0.01 ? toPlayer.clone().normalize() : new THREE.Vector3(0, 0, 1);
+          d.p2Pos.x += dirToPlayer.x * (dist > 2.6 ? 5.5 : 0) * dt; d.p2Pos.z += dirToPlayer.z * (dist > 2.6 ? 5.5 : 0) * dt;
+          d.enemyMesh.position.copy(d.p2Pos); d.enemyMesh.lookAt(d.p1Pos.x, 0, d.p1Pos.z);
+          d.aiFireCd -= dt;
+          if (d.aiFireCd <= 0) {
+            d.aiFireCd = 1.25;
+            if (PIECE_STATS[d.enemyPiece.type].ranged) {
+              const aim = d.p1Pos.clone().sub(d.p2Pos.clone().add(new THREE.Vector3(0, 1.5, 0))).normalize();
+              spawnProjectile(d.p2Pos.clone().add(new THREE.Vector3(0, 1.5, 0)), aim, 23, PIECE_STATS[d.enemyPiece.type].atk * 0.72, false, 0xf43f5e);
+            } else if (!state.godMode && dist < 4.8) { d.p1Hp -= PIECE_STATS[d.enemyPiece.type].atk * 0.78; updateArenaHpBars(); camShake = 0.25; }
+          }
+          camera.position.set(d.p1Pos.x, 1.8, d.p1Pos.z);
+          camera.rotation.order = 'YXZ'; camera.rotation.set(fpsPitch, fpsYaw, 0);
+          viewKick = Math.max(0, viewKick - dt * 1.9);
+          viewModelGroup.position.set(0, -viewKick * 0.14, viewKick * 0.25);
+          if (d.p2Hp <= 0) { endArenaDuel(true); return; }
+          if (d.p1Hp <= 0 && !state.godMode) { endArenaDuel(false); return; }
+        }
+        for (let i = burstParticles.length - 1; i >= 0; i--) { const bp = burstParticles[i]; bp.life -= dt; bp.vel.y -= 14 * dt; bp.mesh.position.addScaledVector(bp.vel, dt); bp.mesh.material.opacity = Math.max(0, bp.life / bp.maxLife); if (bp.life <= 0) { vfxGroup.remove(bp.mesh); burstParticles.splice(i, 1); } }
+        for (let i = shockRings.length - 1; i >= 0; i--) { const sr = shockRings[i]; sr.life -= dt; sr.scale += (sr.maxScale - sr.scale) * Math.min(1, dt * 10); sr.mesh.scale.setScalar(sr.scale); sr.mesh.material.opacity = Math.max(0, sr.life / 0.45); if (sr.life <= 0) { vfxGroup.remove(sr.mesh); shockRings.splice(i, 1); } }
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i]; p.life -= dt; p.mesh.position.addScaledVector(p.vel, dt);
+          let hit = false;
+          if (state.duel) {
+            if (p.fromPlayer && p.mesh.position.distanceTo(state.duel.p2Pos.clone().add(new THREE.Vector3(0, 1.5, 0))) < 2.2) { state.duel.p2Hp -= p.dmg; updateArenaHpBars(); triggerHitmarker(); registerHitCombo(p.isCrit); spawnDamagePopup(p.dmg, p.isCrit, true); hit = true; }
+            else if (!p.fromPlayer && !state.godMode && p.mesh.position.distanceTo(state.duel.p1Pos) < 1.35) { state.duel.p1Hp -= p.dmg; updateArenaHpBars(); spawnDamagePopup(p.dmg, false, false); camShake = 0.25; hit = true; }
+          }
+          if (hit || p.life <= 0) { vfxGroup.remove(p.mesh); projectiles.splice(i, 1); }
+        }
+        if (camShake > 0) { camera.position.x += (Math.random() - 0.5) * camShake; camera.position.y += (Math.random() - 0.5) * camShake; camShake = Math.max(0, camShake - dt * 1.8); }
+        renderer.render(scene, camera);
+      }
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
